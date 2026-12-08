@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vectors → NumPy → Polars → Dask · A Progressive Python Course</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<style>
+:root{
+  --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --line:#2a2f40;
+  --text:#e6e8ef; --muted:#9aa1b5; --accent:#7c9cff; --green:#4ade80;
+  --amber:#fbbf24; --red:#f87171; --pink:#f472b6; --cyan:#22d3ee;
+  --c1:#7c9cff; --c2:#fbbf24; --c3:#f472b6; --c4:#22d3ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:16px}
+a{color:var(--accent)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--panel2);padding:.1em .35em;border-radius:4px;color:#c9d4ff}
+pre{margin:0}
+pre code.hljs{background:#12141c;border-radius:10px;padding:1rem 1.1rem;font-size:.85rem;line-height:1.55;display:block;overflow-x:auto;border:1px solid var(--line)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:1.2rem 1rem}
+.brand{font-weight:800;font-size:1.05rem;letter-spacing:.2px;margin-bottom:.2rem}
+.brand span{color:var(--accent)}
+.sub{color:var(--muted);font-size:.8rem;margin-bottom:1rem}
+.progress{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:.4rem 0 .3rem}
+.progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .4s}
+.ptext{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
+.stage{margin-bottom:.9rem}
+.stage-title{display:flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;color:#0f1117;font-weight:800}
+nav.side a.lnk{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);font-size:.88rem;padding:.3rem .55rem;border-radius:6px;margin-left:1.4rem}
+nav.side a.lnk:hover{background:var(--panel2)}
+nav.side a.lnk.active{background:var(--panel2);color:var(--accent)}
+.tick{color:var(--green);font-size:.8rem;opacity:0}
+.tick.on{opacity:1}
+
+main{padding:2.2rem clamp(1rem,4vw,3.5rem) 6rem;max-width:1050px}
+.hero{background:radial-gradient(circle at 15% 20%,rgba(124,156,255,.18),transparent 55%),radial-gradient(circle at 85% 80%,rgba(244,114,182,.12),transparent 50%),var(--panel);border:1px solid var(--line);border-radius:18px;padding:2rem 2rem 1.6rem;margin-bottom:2.5rem}
+.hero h1{margin:0 0 .5rem;font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.2}
+.hero p{color:var(--muted);margin:.3rem 0 1.2rem;max-width:720px}
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.rm{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.9rem;position:relative;cursor:pointer;transition:transform .15s,border-color .15s}
+.rm:hover{transform:translateY(-3px);border-color:var(--accent)}
+.rm b{display:block;font-size:1rem}
+.rm small{color:var(--muted);font-size:.78rem;line-height:1.4;display:block;margin-top:.2rem}
+.rm .num{font-size:.7rem;font-weight:800;letter-spacing:.1em}
+.rm:not(:last-child)::after{content:"→";position:absolute;right:-.75rem;top:50%;transform:translateY(-50%);color:var(--muted);z-index:2}
+
+section.lesson{margin-bottom:3.5rem;scroll-margin-top:1rem}
+.chapter-head{display:flex;align-items:center;gap:.8rem;margin:3.5rem 0 1rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.chapter-head .dot{width:38px;height:38px;font-size:1rem}
+.chapter-head h2{margin:0;font-size:1.7rem}
+.chapter-head p{margin:0;color:var(--muted);font-size:.9rem}
+h3{font-size:1.3rem;margin:2rem 0 .6rem}
+h4{font-size:1.02rem;margin:1.4rem 0 .4rem;color:#cfd6ff}
+p{margin:.55rem 0}
+.callout{border-left:4px solid var(--accent);background:rgba(124,156,255,.08);padding:.75rem 1rem;border-radius:0 10px 10px 0;margin:1rem 0}
+.callout.tip{border-color:var(--green);background:rgba(74,222,128,.07)}
+.callout.warn{border-color:var(--amber);background:rgba(251,191,36,.07)}
+.callout b:first-child{display:block;margin-bottom:.15rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.card h4{margin-top:0}
+.code-wrap{position:relative;margin:.8rem 0}
+.copy{position:absolute;top:.5rem;right:.5rem;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:6px;font-size:.72rem;padding:.2rem .55rem;cursor:pointer;z-index:2}
+.copy:hover{color:var(--text)}
+.out{background:#0b0d13;border:1px dashed var(--line);border-top:none;border-radius:0 0 10px 10px;margin-top:-8px;padding:.6rem 1rem;font-family:Consolas,monospace;font-size:.8rem;color:#a7f3d0;white-space:pre;overflow-x:auto}
+.out::before{content:"Output";display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.2rem;font-family:system-ui}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+td code{white-space:nowrap}
+.done-btn{margin-top:1.2rem;background:transparent;border:1px solid var(--green);color:var(--green);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:600}
+.done-btn.on{background:var(--green);color:#0f1117}
+
+/* widgets */
+.widget{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1.2rem 0}
+.widget-title{font-weight:700;display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.badge{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;background:var(--accent);color:#0f1117;padding:.15rem .5rem;border-radius:99px;font-weight:800}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:.42rem .8rem;border-radius:8px;cursor:pointer;font-size:.85rem;margin:.2rem .25rem .2rem 0}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:var(--accent);color:#0f1117;border-color:var(--accent);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin:.6rem 0}
+.stat{background:var(--panel2);border-radius:8px;padding:.45rem .65rem}
+.stat small{color:var(--muted);font-size:.72rem;display:block}
+.stat b{font-family:Consolas,monospace;font-size:.95rem}
+canvas{display:block;max-width:100%;border-radius:10px;background:#0b0d13;touch-action:none}
+.vp{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}
+.matrix{display:inline-grid;gap:3px;margin:.3rem}
+.cell{width:38px;height:30px;display:grid;place-items:center;border-radius:5px;font-family:Consolas,monospace;font-size:.8rem;color:#0f1117;font-weight:700}
+.cell.ghost{opacity:.4;outline:1px dashed #fff}
+.bc-row{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.op{font-size:1.4rem;color:var(--muted)}
+.shape{font-family:Consolas,monospace;font-size:.75rem;color:var(--muted);text-align:center}
+.df{font-family:Consolas,monospace;font-size:.8rem}
+.df th{color:var(--cyan)}
+.df caption{caption-side:top;text-align:left;color:var(--muted);font-size:.75rem;padding-bottom:.3rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider-row{display:grid;grid-template-columns:150px 1fr 60px;gap:.6rem;align-items:center;font-size:.85rem;margin:.3rem 0}
+.chunks{display:grid;gap:2px;margin:.8rem 0;max-width:420px}
+.chunk{aspect-ratio:1;border-radius:3px;background:var(--panel2);transition:background .25s;display:grid;place-items:center;font-size:.6rem;color:#0f1117;font-weight:700}
+.legend{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+.bar-row{display:grid;grid-template-columns:170px 1fr;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.85rem}
+.bar{height:22px;border-radius:5px;display:flex;align-items:center;padding-left:.5rem;font-size:.75rem;color:#0f1117;font-weight:700;width:0;transition:width 1s ease}
+.mem{display:flex;gap:2px;margin:.5rem 0;flex-wrap:wrap}
+.mem div{min-width:44px;padding:.3rem;text-align:center;border-radius:4px;font-family:Consolas,monospace;font-size:.75rem}
+
+/* quiz */
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1.5rem 0}
+.q{margin-bottom:1.1rem}
+.q p{font-weight:600;margin-bottom:.4rem}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:.5rem .8rem;border-radius:8px;margin:.3rem 0;cursor:pointer;font-size:.9rem}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--green);background:rgba(74,222,128,.12)}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.12)}
+.fb{font-size:.85rem;color:var(--muted);margin-top:.3rem;display:none}
+.fb.show{display:block}
+.score{font-weight:700;color:var(--green)}
+
+.decide{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.decide .card b{font-size:1.05rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1rem;margin-top:3rem}
+
+.menu-toggle{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:-300px;width:280px;z-index:50;transition:left .25s}
+  nav.side.open{left:0}
+  .menu-toggle{display:block;position:fixed;bottom:1rem;right:1rem;z-index:60;background:var(--accent);color:#0f1117;border:none;border-radius:99px;padding:.7rem 1rem;font-weight:700}
+  .roadmap,.grid2,.decide{grid-template-columns:1fr}
+  .rm::after{display:none}
+  .vp{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<button class="menu-toggle" onclick="document.querySelector('nav.side').classList.toggle('open')">☰ Lessons</button>
+<div class="layout">
+<nav class="side">
+  <div class="brand">Py<span>Vector</span> Path</div>
+  <div class="sub">Vectors → NumPy → Polars → Dask</div>
+  <div class="progress"><div id="pbar"></div></div>
+  <div class="ptext" id="ptext">0 of 0 lessons complete</div>
+  <div id="navlist"></div>
+</nav>
+
+<main>
+<div class="hero">
+  <h1>From a list of numbers to terabytes of data</h1>
+  <p>This course builds one idea at a time. First you learn <b>what a vector is</b> and why so much of computing runs on it. Then <b>NumPy</b> makes vectors fast. <b>Polars</b> puts named vectors (columns) together into tables. <b>Dask</b> spreads the same work across many cores or machines when the data is too big. Each stage uses what the one before it taught.</p>
+  <div class="roadmap">
+    <div class="rm" onclick="go('v-what')"><span class="num" style="color:var(--c1)">STAGE 1</span><b>Vectors</b><small>The math idea, and what we use it for</small></div>
+    <div class="rm" onclick="go('n-what')"><span class="num" style="color:var(--c2)">STAGE 2</span><b>NumPy</b><small>Fast arrays, vectorization, broadcasting</small></div>
+    <div class="rm" onclick="go('p-what')"><span class="num" style="color:var(--c3)">STAGE 3</span><b>Polars</b><small>DataFrames built from columns of vectors</small></div>
+    <div class="rm" onclick="go('d-what')"><span class="num" style="color:var(--c4)">STAGE 4</span><b>Dask</b><small>Parallel and larger-than-memory work</small></div>
+  </div>
+</div>
+
+<!-- ================= STAGE 1: VECTORS ================= -->
+<div class="chapter-head"><div class="dot" style="background:var(--c1)">1</div><div><h2>Vectors</h2><p>The building block. No libraries yet, just the idea.</p></div></div>
+
+<section class="lesson" id="v-what" data-stage="1" data-title="What is a vector?">
+<h3>1.1 What is a vector?</h3>
+<p>A <b>vector</b> is an <b>ordered list of numbers</b>. Each number is called a <i>component</i> (or element), and the count of numbers is the vector's <i>dimension</i>.</p>
+<div class="grid2">
+  <div class="card"><h4>📐 Geometric view</h4><p>An arrow in space with a <b>direction</b> and a <b>length (magnitude)</b>. The vector <code>[3, 4]</code> means "go 3 right and 4 up". Its length is 5.</p></div>
+  <div class="card"><h4>📊 Data view</h4><p>A row of measurements about one thing. A house could be <code>[3 bedrooms, 120 m², 15 years old]</code>, a 3‑dimensional vector of <i>features</i>.</p></div>
+</div>
+<p>Both views are the same object. The geometric view helps you <i>picture</i> operations. The data view is how vectors show up in real programs. A vector can have 2, 3, or 1,536 dimensions: an AI text embedding is just a very long vector.</p>
+<div class="callout"><b>Key vocabulary</b>
+<b>Scalar</b>: a single number (<code>5</code>). <b>Vector</b>: 1‑D list (<code>[1,2,3]</code>). <b>Matrix</b>: 2‑D grid of numbers (rows × columns). <b>Tensor</b>: the general N‑dimensional case.</div>
+</section>
+
+<section class="lesson" id="v-python" data-stage="1" data-title="Vectors in plain Python">
+<h3>1.2 Vectors in plain Python (and the problem)</h3>
+<p>Python has no built‑in vector type. The natural first try is a <code>list</code>, but lists are general containers, not math objects:</p>
+<div class="code-wrap"><pre><code class="language-python">a = [1, 2, 3]
+b = [4, 5, 6]
+
+print(a + b)    # list + list  -> concatenation, NOT addition!
+print(a * 2)    # list * int   -> repetition, NOT scaling!
+
+# To do real vector math you must loop yourself:
+add   = [x + y for x, y in zip(a, b)]
+scale = [2 * x for x in a]
+dot   = sum(x * y for x, y in zip(a, b))
+print(add, scale, dot)</code></pre></div>
+<div class="out">[1, 2, 3, 4, 5, 6]
+[1, 2, 3, 1, 2, 3]
+[5, 7, 9] [2, 4, 6] 32</div>
+<div class="callout warn"><b>Why this matters</b>
+Every operation is a Python <code>for</code> loop. Each number is a full Python object (around 28 bytes, not 8), stored scattered in memory, and type‑checked one at a time. For 3 numbers that's fine. For 10 million, it is painfully slow. <b>That gap is the whole reason NumPy exists</b> (Stage 2).</div>
+</section>
+
+<section class="lesson" id="v-ops" data-stage="1" data-title="Core vector operations">
+<h3>1.3 Core vector operations</h3>
+<table>
+<tr><th>Operation</th><th>Formula</th><th>Example with a=[3,4], b=[1,2]</th><th>Meaning</th></tr>
+<tr><td>Addition</td><td>a + b = [a₁+b₁, a₂+b₂]</td><td>[4, 6]</td><td>Combine two movements / effects</td></tr>
+<tr><td>Scalar multiply</td><td>k·a = [k·a₁, k·a₂]</td><td>2·a = [6, 8]</td><td>Stretch or shrink (flip if k&lt;0)</td></tr>
+<tr><td>Magnitude (norm)</td><td>‖a‖ = √(a₁² + a₂²)</td><td>√(9+16) = 5</td><td>Length / size</td></tr>
+<tr><td>Dot product</td><td>a·b = a₁b₁ + a₂b₂</td><td>3 + 8 = 11</td><td>How much two vectors point the same way</td></tr>
+<tr><td>Unit vector</td><td>a / ‖a‖</td><td>[0.6, 0.8]</td><td>Direction only, length 1</td></tr>
+<tr><td>Cosine similarity</td><td>a·b / (‖a‖‖b‖)</td><td>11 / (5·2.236) ≈ 0.984</td><td>Similarity from −1 (opposite) to 1 (same direction)</td></tr>
+<tr><td>Distance</td><td>‖a − b‖</td><td>‖[2,2]‖ ≈ 2.83</td><td>How far apart two points are</td></tr>
+</table>
+
+<div class="widget">
+  <div class="widget-title"><span class="badge">Try it</span> Vector playground: drag the arrow tips</div>
+  <div class="vp">
+    <canvas id="vcanvas" width="420" height="420"></canvas>
+    <div>
+      <div>
+        <button class="btn on" data-vt="sum">Show a + b</button>
+        <button class="btn" data-vt="diff">Show a − b</button>
+        <button class="btn" data-vt="proj">Show projection of a on b</button>
+      </div>
+      <div class="stats" id="vstats"></div>
+      <div class="code-wrap"><pre><code class="language-python" id="vcode"></code></pre></div>
+    </div>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Make the arrows perpendicular and watch the dot product hit 0. Point them the same way and cosine similarity approaches 1.</p>
+</div>
+</section>
+
+<section class="lesson" id="v-use" data-stage="1" data-title="What do we do with vectors?">
+<h3>1.4 What do we actually do with vectors?</h3>
+<div class="grid2">
+  <div class="card"><h4>🤖 Machine learning</h4><p>Every input to a model is a <b>feature vector</b>. A linear model's prediction is a dot product: <code>y = w · x + b</code>. Training adjusts the weight vector <code>w</code>.</p></div>
+  <div class="card"><h4>🔎 Search & recommendations</h4><p>Text, images and users become <b>embeddings</b> (vectors). "Similar" means high cosine similarity. This is how semantic search, RAG and "people also bought" work.</p></div>
+  <div class="card"><h4>🎮 Graphics & games</h4><p>Positions, velocities and colors (RGB) are vectors. Moving an object: <code>position += velocity * dt</code>. Lighting uses dot products between surface normals and light direction.</p></div>
+  <div class="card"><h4>⚙️ Physics & engineering</h4><p>Forces, fields and signals. Net force = vector sum of all forces. Audio and sensor signals are long vectors of samples.</p></div>
+  <div class="card"><h4>📈 Finance & statistics</h4><p>A portfolio is a weight vector. Its expected return is <code>weights · returns</code>. A dataset column is a vector you take mean, variance and correlation of.</p></div>
+  <div class="card"><h4>🖼️ Images</h4><p>An image is a grid (matrix) of pixel values. Flatten it and it's a vector. Filters, blurs and compression are vector/matrix operations.</p></div>
+</div>
+<div class="code-wrap"><pre><code class="language-python"># A tiny "recommendation" with plain Python vectors
+import math
+
+def cosine(a, b):
+    dot = sum(x*y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x*x for x in a)) * math.sqrt(sum(y*y for y in b)))
+
+# features: [action, comedy, romance]
+user     = [0.9, 0.1, 0.2]
+movies   = {"Die Hard": [1.0, 0.1, 0.0],
+            "Notebook": [0.0, 0.1, 1.0],
+            "Rush Hour": [0.7, 0.8, 0.0]}
+
+for name, vec in sorted(movies.items(), key=lambda kv: -cosine(user, kv[1])):
+    print(f"{name:10s} {cosine(user, vec):.3f}")</code></pre></div>
+<div class="out">Die Hard   0.972
+Rush Hour  0.704
+Notebook   0.226</div>
+<div class="quiz" data-quiz="vectors"></div>
+</section>
+
+<!-- ================= STAGE 2: NUMPY ================= -->
+<div class="chapter-head"><div class="dot" style="background:var(--c2)">2</div><div><h2>NumPy</h2><p>Making vectors fast. The base layer of Python data science.</p></div></div>
+
+<section class="lesson" id="n-what" data-stage="2" data-title="What NumPy is">
+<h3>2.1 What NumPy is and what it does</h3>
+<p><b>NumPy</b> (Numerical Python) is the library that gives Python a real, fast <b>N‑dimensional array</b> type: <code>ndarray</code>. It is the base that pandas, scikit‑learn, SciPy, Matplotlib, OpenCV, and much of PyTorch/TensorFlow interop are built on.</p>
+<p>It does three things:</p>
+<ol>
+<li><b>Stores numbers compactly</b>: one block of memory, one data type, no per‑number Python objects.</li>
+<li><b>Runs operations in compiled C</b>: <code>a + b</code> on a million elements is one call into optimized C code, not a million Python steps. This is <b>vectorization</b>.</li>
+<li><b>Provides the math toolkit</b>: linear algebra, random numbers, statistics, FFT, sorting, set logic and more.</li>
+</ol>
+<div class="code-wrap"><pre><code class="language-python">import numpy as np          # the universal convention
+
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+
+print(a + b)        # element-wise add      -> real vector math now
+print(a * 2)        # scaling
+print(a @ b)        # dot product (same as np.dot(a, b))
+print(np.linalg.norm(a))</code></pre></div>
+<div class="out">[5 7 9]
+[2 4 6]
+32
+3.7416573867739413</div>
+<p>Compare with Stage 1.2: the same operators now do what a mathematician expects.</p>
+</section>
+
+<section class="lesson" id="n-how" data-stage="2" data-title="How NumPy works inside">
+<h3>2.2 How it works under the hood</h3>
+<h4>Python list vs NumPy array in memory</h4>
+<div class="grid2">
+  <div class="card"><b>Python list</b>: an array of <i>pointers</i>, each to a separate boxed object somewhere in memory.
+    <div class="mem"><div style="background:#334">ptr</div><div style="background:#334">ptr</div><div style="background:#334">ptr</div><div style="background:#334">ptr</div></div>
+    <div class="mem"><div style="background:#553;">int 1</div><span style="width:30px"></span><div style="background:#553">int 2</div><span style="width:60px"></span><div style="background:#553">int 3</div></div>
+    <small style="color:var(--muted)">Scattered: CPU cache misses, type checks per element.</small></div>
+  <div class="card"><b>NumPy ndarray</b>: one <i>contiguous</i> buffer of raw numbers plus a small header.
+    <div class="mem"><div style="background:var(--c2);color:#111">1</div><div style="background:var(--c2);color:#111">2</div><div style="background:var(--c2);color:#111">3</div><div style="background:var(--c2);color:#111">4</div></div>
+    <small style="color:var(--muted)">Header: <code>dtype=int64</code>, <code>shape=(4,)</code>, <code>strides=(8,)</code>. Packed, cache‑friendly, SIMD‑ready.</small></div>
+</div>
+<p>An <code>ndarray</code> is really <b>a pointer to a data buffer + metadata</b>:</p>
+<table>
+<tr><th>Attribute</th><th>What it means</th><th>Example for <code>np.zeros((3,4))</code></th></tr>
+<tr><td><code>dtype</code></td><td>Type of every element (all the same)</td><td><code>float64</code></td></tr>
+<tr><td><code>shape</code></td><td>Size along each axis</td><td><code>(3, 4)</code></td></tr>
+<tr><td><code>ndim</code></td><td>Number of axes</td><td><code>2</code></td></tr>
+<tr><td><code>strides</code></td><td>Bytes to jump to reach the next element on each axis</td><td><code>(32, 8)</code></td></tr>
+<tr><td><code>nbytes</code></td><td>Total memory of the data</td><td><code>96</code></td></tr>
+</table>
+<div class="callout tip"><b>Why strides matter: views, not copies</b>
+Slicing (<code>a[::2]</code>), transposing (<code>a.T</code>) and most reshapes only create a new header with different strides that points at the <i>same</i> buffer. They are instant and use no extra memory. The flip side: changing a view changes the original. Use <code>.copy()</code> when you need independence.</div>
+
+<h4>Vectorization: why it's fast</h4>
+<div class="code-wrap"><pre><code class="language-python">import numpy as np, time
+
+n = 10_000_000
+py_list = list(range(n))
+arr     = np.arange(n)
+
+t = time.perf_counter(); [x * 2 for x in py_list]; t_py = time.perf_counter() - t
+t = time.perf_counter(); arr * 2;                    t_np = time.perf_counter() - t
+print(f"Python: {t_py:.3f}s  NumPy: {t_np:.3f}s  speed-up: {t_py/t_np:.0f}x")</code></pre></div>
+<div class="widget">
+  <div class="widget-title"><span class="badge">Visual</span> Typical relative time to double 10 million numbers</div>
+  <div class="bar-row"><span>Python for‑loop</span><div class="bar" data-w="100" style="background:var(--red)">~100%</div></div>
+  <div class="bar-row"><span>List comprehension</span><div class="bar" data-w="70" style="background:var(--amber)">~70%</div></div>
+  <div class="bar-row"><span>NumPy vectorized</span><div class="bar" data-w="2" style="background:var(--green)"></div></div>
+  <p style="font-size:.8rem;color:var(--muted)">Illustrative. Exact numbers depend on your machine, but 20–100× speed‑ups are typical. Run the code above to measure your own.</p>
+</div>
+<div class="callout"><b>Rule of thumb</b>If you write a <code>for</code> loop over the elements of a NumPy array, look for a vectorized function instead. There almost always is one.</div>
+</section>
+
+<section class="lesson" id="n-create" data-stage="2" data-title="Creating & shaping arrays">
+<h3>2.3 Creating and shaping arrays</h3>
+<div class="code-wrap"><pre><code class="language-python">import numpy as np
+
+np.array([[1, 2], [3, 4]])      # from Python lists
+np.zeros((2, 3))                # 2x3 of 0.0
+np.ones(5, dtype=np.int32)      # choose a dtype
+np.full((2, 2), 7)              # filled with 7
+np.eye(3)                       # identity matrix
+np.arange(0, 10, 2)             # [0 2 4 6 8]  like range()
+np.linspace(0, 1, 5)            # [0. 0.25 0.5 0.75 1.] 5 evenly spaced
+
+a = np.arange(12)
+m = a.reshape(3, 4)             # 3 rows, 4 cols (a view)
+m.reshape(-1)                   # -1 = "figure it out" -> flatten
+m.T                             # transpose -> shape (4, 3)
+np.vstack([m, m]).shape         # (6, 4)  stack rows
+np.hstack([m, m]).shape         # (3, 8)  stack cols</code></pre></div>
+<h4>Axes: the concept that confuses everyone once</h4>
+<p>For a 2‑D array, <b>axis 0 runs down the rows</b> and <b>axis 1 runs across the columns</b>. An aggregation <i>removes</i> the axis you name:</p>
+<div class="code-wrap"><pre><code class="language-python">m = np.array([[1, 2, 3],
+              [4, 5, 6]])
+m.sum()          # 21          everything
+m.sum(axis=0)    # [5 7 9]     collapse rows   -> one value per column
+m.sum(axis=1)    # [ 6 15]     collapse columns -> one value per row</code></pre></div>
+</section>
+
+<section class="lesson" id="n-index" data-stage="2" data-title="Indexing & masking">
+<h3>2.4 Indexing, slicing and boolean masks</h3>
+<div class="code-wrap"><pre><code class="language-python">x = np.array([10, 25, 3, 47, 8, 31])
+
+x[0], x[-1]          # 10, 31
+x[1:4]               # [25  3 47]    slice (view)
+x[[0, 2, 4]]         # [10  3  8]    "fancy" indexing with a list (copy)
+
+mask = x > 20        # [False True False True False True]
+x[mask]              # [25 47 31]    boolean filtering
+x[(x > 5) & (x < 30)]# [10 25  8]    combine with & | ~  (and use parentheses!)
+np.where(x > 20, "big", "small")   # vectorized if/else
+
+m = np.arange(12).reshape(3, 4)
+m[1, 2]              # row 1, col 2 -> 6
+m[:, 0]              # whole first column -> [0 4 8]
+m[m % 2 == 0] = 0    # set all even numbers to 0, in place</code></pre></div>
+<div class="callout tip"><b>Boolean masking is the heart of data filtering</b>Polars and pandas filters (Stage 3) are this same idea applied to table columns.</div>
+</section>
+
+<section class="lesson" id="n-broadcast" data-stage="2" data-title="Broadcasting">
+<h3>2.5 Broadcasting</h3>
+<p><b>Broadcasting</b> lets NumPy combine arrays of <i>different shapes</i> without copying data. It virtually "stretches" the smaller array.</p>
+<div class="callout"><b>The rule</b>Line up shapes from the <b>right</b>. Two dimensions are compatible if they are <b>equal</b> or one of them is <b>1</b> (a missing dimension counts as 1). The result takes the larger size in each position. Otherwise: <code>ValueError: operands could not be broadcast together</code>.</div>
+<div class="widget">
+  <div class="widget-title"><span class="badge">Try it</span> Broadcasting visualizer</div>
+  <div id="bcbtns"></div>
+  <div id="bcview"></div>
+  <div class="code-wrap"><pre><code class="language-python" id="bccode"></code></pre></div>
+</div>
+<div class="code-wrap"><pre><code class="language-python"># Real use: standardize every column of a dataset in one line
+X = np.random.default_rng(0).normal(50, 10, size=(1000, 3))  # 1000 rows, 3 features
+X_std = (X - X.mean(axis=0)) / X.std(axis=0)   # (1000,3) - (3,) -> broadcasts per column
+print(X_std.mean(axis=0).round(6), X_std.std(axis=0))</code></pre></div>
+<div class="out">[ 0. -0.  0.] [1. 1. 1.]</div>
+</section>
+
+<section class="lesson" id="n-modules" data-stage="2" data-title="Important NumPy modules">
+<h3>2.6 Important functions and submodules</h3>
+<table>
+<tr><th>Area</th><th>Where</th><th>Key functions</th><th>Used for</th></tr>
+<tr><td>Universal functions (ufuncs)</td><td><code>np.*</code></td><td><code>np.sqrt, np.exp, np.log, np.sin, np.abs, np.maximum</code></td><td>Element‑wise math in C</td></tr>
+<tr><td>Aggregations</td><td><code>np.*</code> / methods</td><td><code>sum, mean, std, min, max, argmax, cumsum, percentile</code></td><td>Statistics along axes</td></tr>
+<tr><td>Linear algebra</td><td><code>np.linalg</code></td><td><code>norm, inv, det, solve, eig, svd, matrix_rank</code></td><td>Systems of equations, ML, PCA</td></tr>
+<tr><td>Random</td><td><code>np.random</code></td><td><code>default_rng()</code> → <code>.normal, .integers, .choice, .shuffle</code></td><td>Simulation, sampling, init weights</td></tr>
+<tr><td>Fourier</td><td><code>np.fft</code></td><td><code>fft, ifft, fftfreq</code></td><td>Signals, audio, frequency analysis</td></tr>
+<tr><td>Sorting / searching</td><td><code>np.*</code></td><td><code>sort, argsort, unique, searchsorted, where</code></td><td>Ranking, deduplication, lookup</td></tr>
+<tr><td>Masked arrays</td><td><code>np.ma</code></td><td><code>masked_array, masked_invalid</code></td><td>Data with missing/invalid entries</td></tr>
+<tr><td>File I/O</td><td><code>np.*</code></td><td><code>save, load, savez, loadtxt, genfromtxt</code></td><td>Storing arrays (<code>.npy</code>)</td></tr>
+</table>
+<div class="code-wrap"><pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(seed=42)       # modern, reproducible RNG
+
+# Solve the linear system:  2x + y = 5,  x + 3y = 10
+A = np.array([[2, 1], [1, 3]])
+b = np.array([5, 10])
+print(np.linalg.solve(A, b))               # [1. 3.]
+
+# Matrix multiply = many dot products at once (the core of neural nets)
+W = rng.normal(size=(4, 3))                # weights: 3 inputs -> 4 outputs
+x = np.array([0.5, -1.0, 2.0])
+print((W @ x).shape)                       # (4,)
+
+# Cosine similarity of one query against 10,000 embeddings, no loop
+E = rng.normal(size=(10_000, 384))
+q = rng.normal(size=384)
+sims = (E @ q) / (np.linalg.norm(E, axis=1) * np.linalg.norm(q))
+top5 = np.argsort(sims)[-5:][::-1]         # indices of the 5 most similar
+print(top5)</code></pre></div>
+<div class="callout warn"><b>NumPy's limits (why Stages 3 and 4 exist)</b>
+① An array has <b>one dtype</b>, so mixed tables (names + prices + dates) are awkward. <b>→ Polars</b>.<br>
+② Mostly <b>single‑threaded</b> for element‑wise ops, and the whole array must <b>fit in RAM</b>. <b>→ Dask</b>.</div>
+<div class="quiz" data-quiz="numpy"></div>
+</section>
+
+<!-- ================= STAGE 3: POLARS ================= -->
+<div class="chapter-head"><div class="dot" style="background:var(--c3)">3</div><div><h2>Polars</h2><p>Tables of columns, where each column is a typed vector.</p></div></div>
+
+<section class="lesson" id="p-what" data-stage="3" data-title="What Polars is">
+<h3>3.1 What Polars is and why it's fast</h3>
+<p><b>Polars</b> is a <b>DataFrame</b> library: it works with tables of rows and named columns, like a spreadsheet or SQL table. Each <b>column is a <code>Series</code></b>: a typed vector, the same idea as a NumPy 1‑D array. Different columns can have different types.</p>
+<table>
+<tr><th>Design choice</th><th>What it gives you</th></tr>
+<tr><td>Written in <b>Rust</b></td><td>Compiled speed and memory safety, with no Python loop overhead</td></tr>
+<tr><td><b>Apache Arrow</b> columnar memory</td><td>Each column is contiguous (like NumPy), so it's cache‑friendly, SIMD‑ready and shareable with other tools without copying</td></tr>
+<tr><td><b>Multi‑threaded</b> by default</td><td>Uses all your CPU cores automatically</td></tr>
+<tr><td><b>Expression API</b></td><td>You describe <i>what</i> you want, and Polars decides <i>how</i> to run it in parallel</td></tr>
+<tr><td><b>Lazy mode + query optimizer</b></td><td>Reorders, prunes and fuses steps before running (like a database)</td></tr>
+<tr><td><b>Streaming engine</b></td><td>Can process some datasets larger than RAM in batches</td></tr>
+</table>
+<div class="code-wrap"><pre><code class="language-python">import polars as pl     # pip install polars
+
+df = pl.DataFrame({
+    "city":    ["Delhi", "Mumbai", "Delhi", "Pune", "Mumbai", "Pune"],
+    "product": ["A", "B", "B", "A", "A", "B"],
+    "sales":   [120, 340, 90, 210, 180, 75],
+})
+print(df.schema)        # each column has ONE dtype, like a NumPy array
+print(df["sales"])      # a Series: a named, typed vector
+print(df["sales"].to_numpy() * 2)   # hand a column to NumPy</code></pre></div>
+<div class="out">Schema({'city': String, 'product': String, 'sales': Int64})
+shape: (6,)
+Series: 'sales' [i64]
+[ 120 340 90 210 180 75 ]
+[240 680 180 420 360 150]</div>
+</section>
+
+<section class="lesson" id="p-expr" data-stage="3" data-title="Expressions & contexts">
+<h3>3.2 Expressions and contexts: the core concept</h3>
+<p>In Polars you build <b>expressions</b>, starting from <code>pl.col("name")</code>. An expression is a <i>recipe</i> for a column, not a result. It runs only inside a <b>context</b>:</p>
+<table>
+<tr><th>Context</th><th>What it does</th><th>Example</th></tr>
+<tr><td><code>select</code></td><td>Pick or compute columns (output has only these)</td><td><code>df.select(pl.col("sales") * 2)</code></td></tr>
+<tr><td><code>with_columns</code></td><td>Add or replace columns, keep the rest</td><td><code>df.with_columns(tax=pl.col("sales")*0.18)</code></td></tr>
+<tr><td><code>filter</code></td><td>Keep rows where the boolean expression is True</td><td><code>df.filter(pl.col("sales") &gt; 100)</code></td></tr>
+<tr><td><code>group_by(...).agg</code></td><td>Split rows into groups, aggregate each</td><td><code>df.group_by("city").agg(pl.col("sales").sum())</code></td></tr>
+</table>
+<div class="code-wrap"><pre><code class="language-python">result = (
+    df
+    .filter(pl.col("sales") > 80)                       # boolean mask (Stage 2.4!)
+    .with_columns(
+        tax   = pl.col("sales") * 0.18,                 # vectorized math
+        label = pl.when(pl.col("sales") > 200)
+                  .then(pl.lit("high")).otherwise(pl.lit("normal")),
+    )
+    .group_by("city")
+    .agg(
+        total   = pl.col("sales").sum(),
+        avg     = pl.col("sales").mean(),
+        n_orders= pl.len(),
+    )
+    .sort("total", descending=True)
+)
+print(result)</code></pre></div>
+<div class="callout tip"><b>Why expressions are faster than loops</b>Independent expressions inside one <code>with_columns</code> or <code>agg</code> run <b>in parallel</b> on different cores. Each one is a vectorized Rust kernel over a contiguous column.</div>
+
+<div class="widget">
+  <div class="widget-title"><span class="badge">Try it</span> Build a Polars pipeline: toggle steps on and off</div>
+  <div id="plbtns">
+    <button class="btn" data-step="filter">.filter(sales &gt; 100)</button>
+    <button class="btn" data-step="tax">.with_columns(tax)</button>
+    <button class="btn" data-step="group">.group_by("city").agg(...)</button>
+    <button class="btn" data-step="sort">.sort("sales", descending)</button>
+  </div>
+  <div class="grid2" style="margin-top:.6rem">
+    <div class="code-wrap" style="margin:0"><pre><code class="language-python" id="plcode"></code></pre></div>
+    <div id="pltable"></div>
+  </div>
+</div>
+</section>
+
+<section class="lesson" id="p-lazy" data-stage="3" data-title="Lazy mode & joins">
+<h3>3.3 Lazy vs eager, joins, and reading data</h3>
+<div class="grid2">
+  <div class="card"><h4>Eager (<code>pl.read_csv</code>)</h4><p>Each step runs immediately. Good for exploring in a notebook.</p></div>
+  <div class="card"><h4>Lazy (<code>pl.scan_csv</code>)</h4><p>Builds a <b>query plan</b>. Nothing runs until <code>.collect()</code>. The optimizer pushes filters down to the file reader, reads only the needed columns, and fuses steps.</p></div>
+</div>
+<div class="code-wrap"><pre><code class="language-python">import polars as pl
+
+lazy = (
+    pl.scan_parquet("sales_2026/*.parquet")      # also: scan_csv, scan_ndjson
+      .filter(pl.col("country") == "IN")         # pushed down: skip rows at read time
+      .select("date", "store_id", "amount")      # projection: read only 3 columns
+      .group_by("store_id")
+      .agg(pl.col("amount").sum())
+)
+print(lazy.explain())       # see the optimized plan
+df = lazy.collect()         # run it now (all cores)
+
+# Joins combine tables on a key, like SQL
+stores = pl.DataFrame({"store_id": [1, 2], "name": ["MG Road", "Bandra"]})
+df.join(stores, on="store_id", how="left")   # how: inner | left | full | semi | anti | cross</code></pre></div>
+<h4>Important Polars tools at a glance</h4>
+<table>
+<tr><th>Task</th><th>Functions</th></tr>
+<tr><td>Read / write</td><td><code>read_csv, read_parquet, scan_csv, scan_parquet, write_parquet, read_database</code></td></tr>
+<tr><td>Inspect</td><td><code>head, describe, schema, shape, null_count, glimpse</code></td></tr>
+<tr><td>Columns</td><td><code>pl.col, pl.lit, pl.when().then().otherwise(), alias, cast</code></td></tr>
+<tr><td>Strings / dates</td><td><code>.str.contains, .str.to_lowercase, .dt.year, .dt.truncate, str.to_date</code></td></tr>
+<tr><td>Reshape</td><td><code>pivot, unpivot, explode, concat, join</code></td></tr>
+<tr><td>Windows / time series</td><td><code>.over("group"), rolling_mean, group_by_dynamic, shift, cum_sum</code></td></tr>
+<tr><td>Interop</td><td><code>to_numpy, to_pandas, pl.from_pandas, to_arrow</code></td></tr>
+</table>
+<div class="callout"><b>Polars vs pandas, in one line</b>pandas is the long‑time standard with the largest ecosystem. Polars is newer, usually much faster and more memory‑efficient, has no row index, and pushes you toward the expression style. Both convert to each other easily.</div>
+<div class="quiz" data-quiz="polars"></div>
+</section>
+
+<!-- ================= STAGE 4: DASK ================= -->
+<div class="chapter-head"><div class="dot" style="background:var(--c4)">4</div><div><h2>Dask</h2><p>Scaling NumPy and DataFrame work across cores and machines.</p></div></div>
+
+<section class="lesson" id="d-what" data-stage="4" data-title="What Dask is">
+<h3>4.1 What Dask is and the problem it solves</h3>
+<p><b>Dask</b> is a <b>parallel computing</b> library for Python. It takes APIs you already know (NumPy arrays, pandas DataFrames, plain functions) and runs them <b>in parallel</b> on <b>data larger than memory</b>, on your laptop or a cluster of hundreds of machines.</p>
+<div class="grid2">
+  <div class="card"><h4>The problem</h4><p>You have a 200 GB array or 500 CSV files. NumPy needs everything in RAM and mostly uses one core. pandas is the same.</p></div>
+  <div class="card"><h4>Dask's answer</h4><p>Cut the data into many small <b>chunks</b> (or partitions). Each chunk is an ordinary NumPy array or pandas DataFrame. Run work on chunks in parallel, a few at a time, then combine the results.</p></div>
+</div>
+</section>
+
+<section class="lesson" id="d-how" data-stage="4" data-title="How Dask works">
+<h3>4.2 How it works: chunks, task graphs, lazy evaluation, schedulers</h3>
+<ol>
+<li><b>Chunking</b>: a big collection is split into pieces small enough to fit in memory.</li>
+<li><b>Task graph</b>: every operation you write adds <i>tasks</i> (a function call on a chunk) and <i>dependencies</i> to a graph. Nothing is computed yet: this is <b>lazy</b>, like Polars' lazy mode.</li>
+<li><b>Optimization</b>: Dask fuses and prunes tasks in the graph.</li>
+<li><b>Scheduler</b>: when you call <code>.compute()</code>, a scheduler runs tasks in parallel on threads, processes, or a <b>distributed cluster</b>, streaming chunks so memory stays bounded.</li>
+</ol>
+<div class="widget">
+  <div class="widget-title"><span class="badge">Try it</span> Chunked computation of <code>x.sum()</code></div>
+  <div class="slider-row"><span>Array side (N×N)</span><input type="range" id="dN" min="1000" max="40000" step="1000" value="20000"><b id="dNv"></b></div>
+  <div class="slider-row"><span>Chunk side</span><input type="range" id="dC" min="1000" max="10000" step="1000" value="5000"><b id="dCv"></b></div>
+  <div class="slider-row"><span>Workers</span><input type="range" id="dW" min="1" max="4" step="1" value="4"><b id="dWv"></b></div>
+  <div class="stats" id="dstats"></div>
+  <div class="grid2">
+    <div><div class="chunks" id="dgrid"></div>
+      <div class="legend" id="dlegend"></div></div>
+    <div>
+      <button class="btn on" id="drun">▶ .compute()</button>
+      <div class="code-wrap"><pre><code class="language-python" id="dcode"></code></pre></div>
+      <p id="dmsg" style="font-size:.85rem;color:var(--muted)"></p>
+    </div>
+  </div>
+</div>
+<div class="callout warn"><b>Choosing chunk size</b>Too small means millions of tiny tasks, and scheduler overhead dominates. Too large means a chunk won't fit in a worker's memory. A common sweet spot is roughly <b>100 MB per chunk</b>. Try the slider: 40000² with 1000² chunks makes 1,600 chunks.</div>
+</section>
+
+<section class="lesson" id="d-collections" data-stage="4" data-title="Dask collections & modules">
+<h3>4.3 The important Dask modules</h3>
+<table>
+<tr><th>Module</th><th>Mimics</th><th>A chunk is…</th><th>Use for</th></tr>
+<tr><td><code>dask.array</code> (<code>da</code>)</td><td>NumPy</td><td>a NumPy ndarray</td><td>Huge numeric arrays: climate grids, images, simulations</td></tr>
+<tr><td><code>dask.dataframe</code> (<code>dd</code>)</td><td>pandas</td><td>a pandas DataFrame (partition)</td><td>Many / huge CSV or Parquet files</td></tr>
+<tr><td><code>dask.delayed</code></td><td>Plain functions</td><td>any Python object</td><td>Parallelizing your own custom loops / pipelines</td></tr>
+<tr><td><code>dask.bag</code></td><td>Python lists / iterators</td><td>a list of records</td><td>Messy JSON / text logs before they become tables</td></tr>
+<tr><td><code>dask.distributed</code></td><td>(scheduler)</td><td>-</td><td><code>Client</code>, live dashboard, multi‑machine clusters</td></tr>
+</table>
+<h4>dask.array: chunked NumPy</h4>
+<div class="code-wrap"><pre><code class="language-python">import dask.array as da      # pip install "dask[complete]"
+
+x = da.random.random((40_000, 40_000), chunks=(5_000, 5_000))  # ~12.8 GB virtual
+print(x)                      # shows shape, chunks, dtype - no data computed yet
+
+y = (x - x.mean(axis=0)) / x.std(axis=0)   # same NumPy API + broadcasting
+total = y[::2, 5].sum()                    # still lazy: just a bigger graph
+print(total.compute())                     # NOW it runs, chunk by chunk, in parallel</code></pre></div>
+<h4>dask.dataframe: partitioned pandas</h4>
+<div class="code-wrap"><pre><code class="language-python">import dask.dataframe as dd
+
+df = dd.read_parquet("logs/2026-*.parquet")          # 1 file ≈ 1+ partitions
+daily = (df[df.status == 500]
+           .groupby("endpoint")["latency_ms"]
+           .mean())
+print(daily.compute().sort_values(ascending=False).head())</code></pre></div>
+<h4>dask.delayed: parallelize any function</h4>
+<div class="code-wrap"><pre><code class="language-python">from dask import delayed, compute
+import numpy as np
+
+@delayed
+def load(i):     return np.random.default_rng(i).normal(size=1_000_000)
+@delayed
+def stats(a):    return a.mean(), a.std()
+
+results = [stats(load(i)) for i in range(100)]   # 200 tasks, nothing runs yet
+out = compute(*results)                          # run all in parallel</code></pre></div>
+<h4>dask.distributed: the scheduler and dashboard</h4>
+<div class="code-wrap"><pre><code class="language-python">from dask.distributed import Client
+
+client = Client(n_workers=4, threads_per_worker=2)   # local "cluster"
+print(client.dashboard_link)    # open in a browser: live task stream & memory
+# Point Client at a remote scheduler address to scale to many machines.</code></pre></div>
+<div class="callout"><b>Key methods to remember</b>
+<code>.compute()</code> runs and returns a concrete result (NumPy / pandas). <code>.persist()</code> runs and keeps results in cluster memory for reuse. <code>.visualize()</code> draws the task graph (needs graphviz). <code>.rechunk()</code> changes chunk sizes. <code>.map_blocks()</code> / <code>.map_partitions()</code> apply your own function to each chunk.</div>
+<div class="callout tip"><b>Polars + Dask?</b>Polars already uses all cores on one machine and can stream larger‑than‑RAM data, so for single‑machine tables it often removes the need for Dask. Dask shines when you need a <b>multi‑machine cluster</b>, <b>chunked N‑D arrays</b>, or to parallelize <b>arbitrary Python code</b>.</div>
+<div class="quiz" data-quiz="dask"></div>
+</section>
+
+<!-- ================= WRAP UP ================= -->
+<div class="chapter-head"><div class="dot" style="background:var(--green)">✓</div><div><h2>Putting it together</h2><p>One idea, four layers.</p></div></div>
+<section class="lesson" id="wrap" data-stage="5" data-title="Which tool when?">
+<h3>Which tool when?</h3>
+<div class="decide">
+  <div class="card" style="border-color:var(--c2)"><b>NumPy</b><p>Numbers of one type, in RAM: math, linear algebra, ML features, images, signals, simulations.</p></div>
+  <div class="card" style="border-color:var(--c3)"><b>Polars</b><p>Tables with mixed column types: cleaning, filtering, joins, group‑bys, analytics, on one machine (even big files).</p></div>
+  <div class="card" style="border-color:var(--c4)"><b>Dask</b><p>Too big or too slow for one process: chunked arrays, many files, custom parallel pipelines, clusters.</p></div>
+</div>
+<h4>The connecting thread</h4>
+<table>
+<tr><th>Concept</th><th>Vectors</th><th>NumPy</th><th>Polars</th><th>Dask</th></tr>
+<tr><td>Unit of data</td><td>list of numbers</td><td><code>ndarray</code></td><td><code>Series</code> (column)</td><td>chunk / partition</td></tr>
+<tr><td>Element‑wise math</td><td>loop</td><td><code>a * 2</code></td><td><code>pl.col("a") * 2</code></td><td><code>x * 2</code> (lazy)</td></tr>
+<tr><td>Filtering</td><td>if in loop</td><td><code>a[a &gt; 0]</code></td><td><code>.filter(pl.col("a") &gt; 0)</code></td><td><code>df[df.a &gt; 0]</code></td></tr>
+<tr><td>Speed source</td><td>-</td><td>C + contiguous memory</td><td>Rust + Arrow + threads</td><td>many workers</td></tr>
+<tr><td>When it runs</td><td>immediately</td><td>immediately</td><td>eager or <code>.collect()</code></td><td><code>.compute()</code></td></tr>
+</table>
+<h4>An end‑to‑end mini pipeline</h4>
+<div class="code-wrap"><pre><code class="language-python">import polars as pl, numpy as np
+
+# 1) Polars: load and clean a table of products with embedding vectors
+df = (pl.scan_parquet("products.parquet")
+        .filter(pl.col("in_stock"))
+        .select("id", "name", "embedding")        # embedding: list/array column
+        .collect())
+
+# 2) NumPy: vector math for similarity search
+E = np.vstack(df["embedding"].to_list())          # (n_products, dim)
+E /= np.linalg.norm(E, axis=1, keepdims=True)     # unit vectors (Stage 1.3!)
+query = E[0]
+scores = E @ query                                # cosine similarity via dot product
+
+# 3) Back to Polars for a readable result
+print(df.with_columns(score=pl.Series(scores)).sort("score", descending=True).head(5))
+
+# 4) If E were 500 GB: swap np for dask.array with chunks=(100_000, dim)
+#    and call .compute() on the scores. Same idea, more machines.</code></pre></div>
+<h4>Suggested next steps</h4>
+<ul>
+<li>Install everything: <code>pip install numpy polars "dask[complete]"</code> and run each example in a Jupyter notebook.</li>
+<li>Practice: rebuild the movie recommender from 1.4 with NumPy, using no loops.</li>
+<li>Download a public CSV dataset and answer 5 questions with Polars lazy mode.</li>
+<li>Start a Dask <code>Client</code> and watch the dashboard while computing a 20,000×20,000 array mean.</li>
+</ul>
+</section>
+
+<footer>Built as a self‑paced, interactive lesson. Progress is saved in this browser where possible. Code examples target NumPy 2.x, Polars 1.x and Dask 2024+ APIs.</footer>
+</main>
+</div>
+
+<script>
+/* ---------- progress + nav ---------- */
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let done = store.get('pyvec-done') || {};
+const lessons = [...document.querySelectorAll('section.lesson')];
+const stageMeta = {1:['Vectors','var(--c1)'],2:['NumPy','var(--c2)'],3:['Polars','var(--c3)'],4:['Dask','var(--c4)'],5:['Wrap‑up','var(--green)']};
+function go(id){ document.getElementById(id).scrollIntoView(); document.querySelector('nav.side').classList.remove('open'); }
+
+function buildNav(){
+  const nav = document.getElementById('navlist'); nav.innerHTML='';
+  let cur = null, box;
+  lessons.forEach(s=>{
+    const st = s.dataset.stage;
+    if(st!==cur){ cur=st; box=document.createElement('div'); box.className='stage';
+      box.innerHTML=`<div class="stage-title"><span class="dot" style="background:${stageMeta[st][1]}">${st==5?'✓':st}</span>${stageMeta[st][0]}</div>`; nav.appendChild(box); }
+    const a=document.createElement('a'); a.className='lnk'; a.href='#'+s.id; a.dataset.id=s.id;
+    a.innerHTML=`<span>${s.dataset.title}</span><span class="tick ${done[s.id]?'on':''}">✔</span>`;
+    a.onclick=e=>{e.preventDefault();go(s.id)};
+    box.appendChild(a);
+  });
+}
+function addDoneButtons(){
+  lessons.forEach(s=>{
+    const b=document.createElement('button'); b.className='done-btn';
+    const upd=()=>{ b.classList.toggle('on',!!done[s.id]); b.textContent = done[s.id] ? '✔ Completed' : 'Mark lesson complete'; };
+    b.onclick=()=>{ done[s.id]=!done[s.id]; store.set('pyvec-done',done); upd(); buildNav(); updProgress(); };
+    upd(); s.appendChild(b);
+  });
+}
+function updProgress(){
+  const n = lessons.filter(s=>done[s.id]).length;
+  document.getElementById('pbar').style.width = (n/lessons.length*100)+'%';
+  document.getElementById('ptext').textContent = `${n} of ${lessons.length} lessons complete`;
+}
+const obs = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    document.querySelectorAll('a.lnk').forEach(a=>a.classList.toggle('active',a.dataset.id===e.target.id));
+  }});
+},{rootMargin:'-30% 0px -60% 0px'});
+lessons.forEach(s=>obs.observe(s));
+
+/* ---------- code highlighting + copy ---------- */
+function hl(el){ if(window.hljs){ el.removeAttribute('data-highlighted'); el.className='language-python'; hljs.highlightElement(el); } }
+function initCode(){
+  document.querySelectorAll('pre code').forEach(c=>{ if(c.id==='') hl(c); });
+  document.querySelectorAll('.code-wrap').forEach(w=>{
+    const b=document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick=()=>{ const t=w.querySelector('code').innerText;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200)}).catch(()=>{b.textContent='Select & copy';}); };
+    w.appendChild(b);
+  });
+}
+
+/* ---------- speed bars ---------- */
+const barObs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.style.width=e.target.dataset.w+'%'; }}));
+document.querySelectorAll('.bar').forEach(b=>barObs.observe(b));
+
+/* ---------- vector playground ---------- */
+(function(){
+  const cv=document.getElementById('vcanvas'), ctx=cv.getContext('2d');
+  const S=420, U=35, O=S/2; // unit px
+  let A={x:3,y:4}, B={x:4,y:-1}, mode='sum', drag=null;
+  const toPx=v=>({x:O+v.x*U, y:O-v.y*U});
+  const fromPx=(px,py)=>({x:Math.round((px-O)/U*2)/2, y:Math.round((O-py)/U*2)/2});
+  function arrow(v,col,from={x:0,y:0},label,dash){
+    const p0=toPx(from), p1=toPx({x:from.x+v.x,y:from.y+v.y});
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=3; ctx.setLineDash(dash?[6,5]:[]);
+    ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke(); ctx.setLineDash([]);
+    const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+    if(Math.hypot(p1.x-p0.x,p1.y-p0.y)>4){ ctx.beginPath(); ctx.moveTo(p1.x,p1.y);
+      ctx.lineTo(p1.x-12*Math.cos(ang-0.4),p1.y-12*Math.sin(ang-0.4));
+      ctx.lineTo(p1.x-12*Math.cos(ang+0.4),p1.y-12*Math.sin(ang+0.4)); ctx.fill(); }
+    if(label){ ctx.font='bold 14px system-ui'; ctx.fillText(label,p1.x+8,p1.y-8); }
+  }
+  const f=n=>(Math.round(n*100)/100).toString();
+  function draw(){
+    ctx.clearRect(0,0,S,S);
+    ctx.strokeStyle='#1d2130'; ctx.lineWidth=1;
+    for(let i=-6;i<=6;i++){ ctx.beginPath(); ctx.moveTo(O+i*U,0); ctx.lineTo(O+i*U,S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,O+i*U); ctx.lineTo(S,O+i*U); ctx.stroke(); }
+    ctx.strokeStyle='#3a4157'; ctx.beginPath(); ctx.moveTo(O,0); ctx.lineTo(O,S); ctx.moveTo(0,O); ctx.lineTo(S,O); ctx.stroke();
+    const dot=A.x*B.x+A.y*B.y, nA=Math.hypot(A.x,A.y), nB=Math.hypot(B.x,B.y);
+    if(mode==='sum'){ arrow(A,'rgba(124,156,255,.35)',B,null,true); arrow(B,'rgba(251,191,36,.35)',A,null,true); arrow({x:A.x+B.x,y:A.y+B.y},'#4ade80',undefined,'a+b'); }
+    if(mode==='diff'){ arrow({x:A.x-B.x,y:A.y-B.y},'#f472b6',B,'a−b'); }
+    if(mode==='proj' && nB>0){ const k=dot/(nB*nB); const P={x:k*B.x,y:k*B.y}; arrow(P,'#22d3ee',undefined,'proj');
+      const p=toPx(P), a=toPx(A); ctx.setLineDash([4,4]); ctx.strokeStyle='#22d3ee'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(p.x,p.y); ctx.stroke(); ctx.setLineDash([]); }
+    arrow(A,'#7c9cff',undefined,'a'); arrow(B,'#fbbf24',undefined,'b');
+    [A,B].forEach((v,i)=>{ const p=toPx(v); ctx.fillStyle=i?'#fbbf24':'#7c9cff'; ctx.beginPath(); ctx.arc(p.x,p.y,7,0,7); ctx.fill(); });
+    const cos = (nA&&nB)? dot/(nA*nB) : 0, ang = Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
+    document.getElementById('vstats').innerHTML = [
+      ['a',`[${f(A.x)}, ${f(A.y)}]`],['b',`[${f(B.x)}, ${f(B.y)}]`],['a + b',`[${f(A.x+B.x)}, ${f(A.y+B.y)}]`],
+      ['‖a‖',f(nA)],['‖b‖',f(nB)],['a · b',f(dot)],['angle',f(ang)+'°'],['cosine sim',f(cos)],['distance ‖a−b‖',f(Math.hypot(A.x-B.x,A.y-B.y))]
+    ].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+    const code=document.getElementById('vcode');
+    code.textContent =
+`import numpy as np
+a = np.array([${f(A.x)}, ${f(A.y)}])
+b = np.array([${f(B.x)}, ${f(B.y)}])
+
+a + b                     # ${'['+f(A.x+B.x)+', '+f(A.y+B.y)+']'}
+a @ b                     # ${f(dot)}
+np.linalg.norm(a)         # ${f(nA)}
+a @ b / (np.linalg.norm(a) * np.linalg.norm(b))   # ${f(cos)}`;
+    hl(code);
+  }
+  function pos(e){ const r=cv.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*S/r.width, y:(t.clientY-r.top)*S/r.height}; }
+  function down(e){ const p=pos(e); for(const [k,v] of [['A',A],['B',B]]){ const q=toPx(v); if(Math.hypot(q.x-p.x,q.y-p.y)<18){ drag=k; e.preventDefault(); return; } } }
+  function move(e){ if(!drag) return; e.preventDefault(); const p=pos(e); const v=fromPx(p.x,p.y); v.x=Math.max(-6,Math.min(6,v.x)); v.y=Math.max(-6,Math.min(6,v.y)); if(drag==='A')A=v; else B=v; draw(); }
+  cv.addEventListener('mousedown',down); cv.addEventListener('touchstart',down,{passive:false});
+  window.addEventListener('mousemove',move); cv.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',()=>drag=null); window.addEventListener('touchend',()=>drag=null);
+  document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{ mode=b.dataset.vt; document.querySelectorAll('[data-vt]').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
+  window._drawVec=draw;
+})();
+
+/* ---------- broadcasting ---------- */
+(function(){
+  const presets=[
+    {name:'(3,3) + scalar', a:[[1,2,3],[4,5,6],[7,8,9]], b:10, code:'a = np.arange(1, 10).reshape(3, 3)\nb = 10\na + b        # scalar stretched to (3,3)'},
+    {name:'(3,3) + (3,)', a:[[1,2,3],[4,5,6],[7,8,9]], b:[[10,20,30]], code:'a = np.arange(1, 10).reshape(3, 3)\nb = np.array([10, 20, 30])        # shape (3,)\na + b        # b added to EVERY row'},
+    {name:'(3,1) + (1,3)', a:[[1],[2],[3]], b:[[10,20,30]], code:'a = np.array([[1], [2], [3]])     # column, shape (3,1)\nb = np.array([[10, 20, 30]])      # row,    shape (1,3)\na + b        # both stretch -> (3,3) "outer sum"'},
+    {name:'(3,2) + (3,)  ✗', a:[[1,2],[3,4],[5,6]], b:[[10,20,30]], code:'a = np.arange(1, 7).reshape(3, 2)\nb = np.array([10, 20, 30])\na + b   # ValueError: shapes (3,2) (3,) not compatible\n        # last dims 2 vs 3 -> neither is 1'}
+  ];
+  const col=v=>`hsl(${(v*37)%360} 70% 70%)`;
+  function grid(m,ghostR,ghostC,tR,tC){ // stretch to tR x tC
+    const R=tR||m.length, C=tC||m[0].length; let h=`<div class="matrix" style="grid-template-columns:repeat(${C},38px)">`;
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){ const rr=m.length===1?0:r, cc=m[0].length===1?0:c; const ghost=(rr!==r||cc!==c);
+      h+=`<div class="cell ${ghost?'ghost':''}" style="background:${col(m[rr][cc])}">${m[rr][cc]}</div>`; }
+    return h+'</div>';
+  }
+  const shp=m=>`(${m.length},${m[0].length})`;
+  function show(i){
+    const p=presets[i]; let b=typeof p.b==='number'?[[p.b]]:p.b; const a=p.a;
+    const R=Math.max(a.length,b.length), C=Math.max(a[0].length,b[0].length);
+    const ok=(a.length===b.length||a.length===1||b.length===1)&&(a[0].length===b[0].length||a[0].length===1||b[0].length===1);
+    let h=`<div class="bc-row"><div>${grid(a)}<div class="shape">a ${shp(a)}</div></div><span class="op">+</span><div>${grid(b)}<div class="shape">b ${typeof p.b==='number'?'scalar':shp(b)}</div></div>`;
+    if(ok){
+      const res=[]; for(let r=0;r<R;r++){res.push([]);for(let c=0;c<C;c++)res[r].push(a[a.length===1?0:r][a[0].length===1?0:c]+b[b.length===1?0:r][b[0].length===1?0:c]);}
+      h+=`<span class="op">→ stretch →</span><div>${grid(a,0,0,R,C)}<div class="shape">a as (${R},${C})</div></div><span class="op">+</span><div>${grid(b,0,0,R,C)}<div class="shape">b as (${R},${C})</div></div><span class="op">=</span><div>${grid(res)}<div class="shape">result (${R},${C})</div></div></div>
+      <p style="font-size:.82rem;color:var(--muted)">Faded dashed cells are <b>virtual copies</b>. NumPy never actually stores them (it uses a stride of 0).</p>`;
+    } else h+=`<span class="op" style="color:var(--red)">✗ incompatible</span></div><p style="color:var(--red);font-size:.88rem">Align from the right: last dims are 2 and 3. They're not equal and neither is 1, so NumPy raises an error.</p>`;
+    document.getElementById('bcview').innerHTML=h;
+    const c=document.getElementById('bccode'); c.textContent=p.code; hl(c);
+    document.querySelectorAll('#bcbtns .btn').forEach((x,j)=>x.classList.toggle('on',j===i));
+  }
+  document.getElementById('bcbtns').innerHTML=presets.map((p,i)=>`<button class="btn" data-bc="${i}">${p.name}</button>`).join('');
+  document.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>show(+b.dataset.bc));
+  window._bc=()=>show(1);
+})();
+
+/* ---------- polars pipeline ---------- */
+(function(){
+  const data=[
+    {city:'Delhi',product:'A',sales:120},{city:'Mumbai',product:'B',sales:340},{city:'Delhi',product:'B',sales:90},
+    {city:'Pune',product:'A',sales:210},{city:'Mumbai',product:'A',sales:180},{city:'Pune',product:'B',sales:75},
+    {city:'Delhi',product:'A',sales:260},{city:'Mumbai',product:'B',sales:60}];
+  const on={filter:false,tax:false,group:false,sort:false};
+  function run(){
+    let rows=data.map(r=>({...r})), lines=['df'];
+    if(on.filter){ rows=rows.filter(r=>r.sales>100); lines.push('.filter(pl.col("sales") > 100)'); }
+    if(on.tax){ rows.forEach(r=>r.tax=+(r.sales*0.18).toFixed(1)); lines.push('.with_columns(tax=pl.col("sales") * 0.18)'); }
+    if(on.group){
+      const g={}; rows.forEach(r=>{ g[r.city]=g[r.city]||{city:r.city,sales:0,n:0,tax:0}; g[r.city].sales+=r.sales; g[r.city].n++; if(r.tax!==undefined) g[r.city].tax+=r.tax; });
+      rows=Object.values(g).map(x=>{ const o={city:x.city,sales:x.sales,n_orders:x.n}; if(on.tax)o.tax=+x.tax.toFixed(1); return o; });
+      lines.push(`.group_by("city").agg(\n    pl.col("sales").sum(),${on.tax?'\n    pl.col("tax").sum(),':''}\n    n_orders=pl.len(),\n)`);
+    }
+    if(on.sort){ rows.sort((a,b)=>b.sales-a.sales); lines.push('.sort("sales", descending=True)'); }
+    const code=document.getElementById('plcode');
+    code.textContent='import polars as pl\n\nresult = (\n    '+lines.join('\n    ').replace(/\n    \)/g,'\n    )').replace(/\n    pl\./g,'\n        pl.').replace(/\n    n_orders/,'\n        n_orders')+'\n)';
+    hl(code);
+    const cols=rows.length?Object.keys(rows[0]):['city','product','sales'];
+    const dtypes={city:'str',product:'str',sales:'i64',tax:'f64',n_orders:'u32'};
+    document.getElementById('pltable').innerHTML=`<table class="df"><caption>shape: (${rows.length}, ${cols.length})</caption><tr>${cols.map(c=>`<th>${c}<br><small style="color:var(--muted)">${dtypes[c]}</small></th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`).join('')}</table>`;
+  }
+  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ on[b.dataset.step]=!on[b.dataset.step]; b.classList.toggle('on'); run(); });
+  window._pl=run;
+})();
+
+/* ---------- dask chunks ---------- */
+(function(){
+  const N=document.getElementById('dN'), C=document.getElementById('dC'), W=document.getElementById('dW');
+  const wc=['#7c9cff','#fbbf24','#f472b6','#22d3ee'];
+  let timer=null;
+  function render(){
+    clearInterval(timer);
+    const n=+N.value, c=+C.value, w=+W.value, k=Math.ceil(n/c), chunks=k*k;
+    document.getElementById('dNv').textContent=(n/1000)+'k'; document.getElementById('dCv').textContent=(c/1000)+'k'; document.getElementById('dWv').textContent=w;
+    const gb=n*n*8/1e9, mb=c*c*8/1e6;
+    document.getElementById('dstats').innerHTML=[['total size',gb.toFixed(1)+' GB'],['chunks',chunks.toLocaleString()],['per chunk',mb.toFixed(0)+' MB'],['tasks (approx)',(chunks*2+1).toLocaleString()],['waves of work',Math.ceil(chunks/w)]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+    const show=Math.min(k,20), g=document.getElementById('dgrid');
+    g.style.gridTemplateColumns=`repeat(${show},1fr)`;
+    g.innerHTML=Array(show*show).fill('<div class="chunk"></div>').join('');
+    document.getElementById('dlegend').innerHTML=wc.slice(0,w).map((x,i)=>`<span><i style="background:${x}"></i>worker ${i+1}</span>`).join('')+(k>20?`<span>(showing 20×20 of ${k}×${k})</span>`:'');
+    const code=document.getElementById('dcode');
+    code.textContent=`import dask.array as da
+x = da.random.random((${n.toLocaleString('en-US').replace(/,/g,'_')}, ${n.toLocaleString('en-US').replace(/,/g,'_')}),
+                     chunks=(${c.toLocaleString('en-US').replace(/,/g,'_')}, ${c.toLocaleString('en-US').replace(/,/g,'_')}))
+s = x.sum()          # lazy: graph of ~${(chunks*2+1).toLocaleString()} tasks
+s.compute()          # run on ${w} worker${w>1?'s':''}`;
+    hl(code);
+    document.getElementById('dmsg').textContent = mb>1000 ? '⚠ Chunks over 1 GB risk running out of worker memory.' : chunks>1000 ? '⚠ Many tiny chunks: scheduler overhead grows.' : '✓ Reasonable chunking.';
+  }
+  function run(){
+    render();
+    const cells=[...document.querySelectorAll('#dgrid .chunk')], w=+W.value; let i=0;
+    const msg=document.getElementById('dmsg'); msg.textContent='Each worker sums its chunk (x_chunk.sum())…';
+    timer=setInterval(()=>{
+      for(let j=0;j<w&&i<cells.length;j++,i++){ cells[i].style.background=wc[j]; }
+      if(i>=cells.length){ clearInterval(timer);
+        setTimeout(()=>{ cells.forEach(c=>c.style.background='#4ade80'); msg.textContent='✓ Partial sums combined in a tree reduction → one final number. Memory stayed bounded the whole time.'; },300);
+      }
+    }, Math.max(15, 900/cells.length*w));
+  }
+  [N,C,W].forEach(x=>x.oninput=render);
+  document.getElementById('drun').onclick=run;
+  window._dk=render;
+})();
+
+/* ---------- quizzes ---------- */
+const QUIZ={
+ vectors:[
+  ['In plain Python, what does [1, 2] + [3, 4] produce?',['[4, 6]','[1, 2, 3, 4]','11','An error'],1,'Lists concatenate. Real vector addition needs a loop, or NumPy.'],
+  ['The dot product of two perpendicular vectors is…',['1','−1','0','Their lengths multiplied'],2,'Perpendicular means no shared direction, so cos(90°) = 0.'],
+  ['Semantic search finds similar documents mainly by comparing…',['File sizes','Cosine similarity of embedding vectors','Word counts only','Alphabetical order'],1,'Text becomes embedding vectors, and nearby or same‑direction vectors mean similar meaning.'],
+  ['‖[6, 8]‖ equals',['14','10','48','100'],1,'√(36 + 64) = √100 = 10.']
+ ],
+ numpy:[
+  ['The main reason NumPy is faster than Python lists is…',['It uses the GPU','Contiguous typed memory + operations in compiled C','It skips some elements','It caches answers'],1,'One dtype in one buffer lets C loops (and SIMD) do the work instead of the Python interpreter.'],
+  ['m has shape (2, 3). What is the shape of m.sum(axis=0)?',['(2,)','(3,)','(2, 3)','()'],1,'axis=0 is collapsed, so one value per column remains: (3,).'],
+  ['Can shapes (4, 3) and (3,) broadcast?',['Yes → (4, 3)','No','Yes → (3,)','Only with reshape'],0,'Align right: 3 vs 3 match, missing dim counts as 1 → stretches to 4.'],
+  ['Which submodule solves systems of linear equations?',['np.random','np.fft','np.linalg','np.ma'],2,'np.linalg.solve(A, b).'],
+  ['b = a[1:4]; b[0] = 99 then a…',['is unchanged','also changes (b is a view)','raises an error','becomes a copy'],1,'Basic slices are views sharing the same buffer. Use .copy() to avoid this.']
+ ],
+ polars:[
+  ['In Polars, each column of a DataFrame is a…',['Python list','Series (typed, contiguous vector)','Dictionary','Row object'],1,'A Series is essentially a named, typed vector stored in Arrow format.'],
+  ['Which context adds a column while keeping the others?',['select','filter','with_columns','agg'],2,'select returns only the listed columns, while with_columns keeps everything and adds or replaces.'],
+  ['What does pl.scan_csv(...) return?',['A DataFrame immediately','A LazyFrame (a plan until .collect())','A NumPy array','A pandas DataFrame'],1,'Lazy mode lets the optimizer push down filters and select only needed columns.'],
+  ['Polars is written in…',['C++','Rust','Java','Pure Python'],1,'Rust, on Apache Arrow memory, multi‑threaded by default.']
+ ],
+ dask:[
+  ['A dask.array is made of many…',['pandas DataFrames','NumPy arrays (chunks)','Polars Series','Python lists'],1,'Each chunk is an ordinary NumPy ndarray.'],
+  ['When does Dask actually run computation?',['On every line','When you call .compute() (or .persist())','Only on import','Never'],1,'Operations just build a task graph. compute() hands it to the scheduler.'],
+  ['A good rough chunk size target is about…',['1 KB','100 MB','50 GB','One element'],1,'Large enough to beat overhead, small enough to fit comfortably in worker memory.'],
+  ['Which Dask module parallelizes your own custom functions?',['dask.array','dask.delayed','dask.bag','np.linalg'],1,'Decorate functions with @delayed, build the graph, then compute().']
+ ]
+};
+function buildQuizzes(){
+  document.querySelectorAll('.quiz').forEach(box=>{
+    const qs=QUIZ[box.dataset.quiz]; const ans={};
+    box.innerHTML=`<div class="widget-title"><span class="badge" style="background:var(--green)">Quiz</span> Check your understanding <span class="score" style="margin-left:auto"></span></div>`+
+      qs.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}<div class="fb"></div></div>`).join('');
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.q, j=+b.dataset.o; if(ans[i]!==undefined) return; ans[i]=j;
+      const qd=b.closest('.q'); qd.querySelectorAll('.opt').forEach((x,k)=>{ if(k===qs[i][2]) x.classList.add('right'); else if(k===j) x.classList.add('wrong'); });
+      const fb=qd.querySelector('.fb'); fb.innerHTML=(j===qs[i][2]?'<b style="color:var(--green)">Correct.</b> ':'<b style="color:var(--red)">Not quite.</b> ')+qs[i][3]; fb.classList.add('show');
+      const sc=Object.entries(ans).filter(([k,v])=>qs[k][2]===v).length;
+      box.querySelector('.score').textContent=`${sc} / ${qs.length}`;
+    });
+  });
+}
+
+/* ---------- init ---------- */
+function init(){
+  initCode(); buildNav(); addDoneButtons(); updProgress(); buildQuizzes();
+  window._drawVec(); window._bc(); window._pl(); window._dk();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+</script>
+</body>
+</html>

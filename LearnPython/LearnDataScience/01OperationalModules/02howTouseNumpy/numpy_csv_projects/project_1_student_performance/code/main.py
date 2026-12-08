@@ -37,7 +37,6 @@ average_marks = np.mean(marks, axis=1)
 
 # Average for each subject.
 subject_averages = np.mean(marks, axis=0)
-
 # Highest and lowest individual marks.
 highest_mark = np.max(marks)
 lowest_mark = np.min(marks)
