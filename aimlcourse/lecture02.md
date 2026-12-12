@@ -1042,49 +1042,5 @@ Complete these exercises yourself.
 
 ---
 
-# PART 13: Interview Questions
-
-1. Why do we save a trained Machine Learning model?
-2. What is Pickle?
-3. What is Joblib?
-4. What is the difference between pickle.dump() and pickle.load()?
-5. What is the difference between model.fit() and model.predict()?
-6. Why do we load a model instead of training it every time?
-7. What is model versioning?
-8. Why should we maintain different model versions?
-9. What is model deployment?
-10. What is an API?
-11. How does Flask help in Machine Learning deployment?
-12. Can multiple applications use one trained model?
-13. What is a model artifact?
-14. What is the role of Docker in deployment?
-15. How can we deploy a Scikit-learn model in Azure?
-
----
-
-# PART 14: Final Understanding
-
-Let's summarize the complete journey.
-
-| Step | What Happens |
-|---|---|
-| 1 | Collect student data |
-| 2 | Create a Machine Learning model |
-| 3 | Train using model.fit() |
-| 4 | Save the trained model |
-| 5 | Load the model later |
-| 6 | Reuse it for new predictions |
-| 7 | Maintain multiple model versions |
-| 8 | Create an API using Flask |
-| 9 | Allow users to access predictions |
-| 10 | Deploy the application to a server or cloud |
-
-## Remember This
-
-Training a Machine Learning model is only one part of the complete process.
-
-In real-world applications, we also need to save, maintain, reuse and deploy trained models.
-
-**The goal is not just to train a model. The goal is to make that model useful to real users.**
 
 End of Lesson 2.
