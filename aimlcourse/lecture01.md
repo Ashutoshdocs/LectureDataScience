@@ -473,12 +473,310 @@ If we only test the model using information it has already seen, we may get a mi
 
 ## 17. What Is train_test_split()?
 
-Scikit-learn provides a function to divide our dataset.
+Before training a Machine Learning model, we need to understand how to divide our dataset.
 
-Example:
+Imagine we have information about 10 students:
+
+- How many hours they studied.
+- How many marks they received.
+
+We want to teach a computer to understand the relationship between study hours and marks.
+
+But how will we know whether the computer has learned properly?
+
+We need to test it using information it has not seen during training.
+
+This is why we use `train_test_split()`.
+
+---
+
+## 2. Imagine You Are a Teacher
+
+You have 10 students.
+
+| Student | Study Hours (X) | Marks (y) |
+|---|---:|---:|
+| A | 2 | 20 |
+| B | 3 | 30 |
+| C | 4 | 40 |
+| D | 5 | 50 |
+| E | 6 | 60 |
+| F | 7 | 70 |
+| G | 8 | 80 |
+| H | 9 | 90 |
+| I | 10 | 100 |
+| J | 11 | 110 |
+
+You want to teach a computer how study hours relate to marks.
+
+But instead of giving all 10 students to the computer for learning, we divide them into two groups.
+
+## 3. Divide the Dataset into Two Groups
+
+**Group 1: Training Data**
+
+We give 80% of the information to the computer.
+
+The computer studies this information and learns patterns.
+
+**Group 2: Testing Data**
+
+We keep 20% of the information aside.
+
+After training, we use this information to check whether the computer can predict correctly.
+
+For our 10 students:
+
+| Group | Percentage | Number of Students |
+|---|---:|---:|
+| Training | 80% | 8 |
+| Testing | 20% | 2 |
+| Total | 100% | 10 |
+
+The important idea:
+
+**Training data teaches the computer. Testing data checks the computer.**
+
+---
+
+## 4. Why Do We Need This Split?
+
+Imagine you give all 10 students to the computer.
+
+The computer learns from all 10 students.
+
+Then you ask it to predict marks for those same 10 students.
+
+It may perform very well because it has already seen their information.
+
+But what happens when a completely new student comes?
+
+Will the computer predict correctly?
+
+We need to check whether the model can make predictions for information it has not seen before.
+
+Therefore, we keep some data separate for testing.
+
+---
+
+## 5. What Is train_test_split()?
+
+Scikit-learn provides a ready-made function called `train_test_split()`.
+
+It helps us divide our dataset into training and testing groups.
+
+Import it:
 
 ```python
 from sklearn.model_selection import train_test_split
+```
+
+Let's create our dataset:
+
+```python
+X = [
+    [2], [3], [4], [5], [6],
+    [7], [8], [9], [10], [11]
+]
+
+y = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110]
+```
+
+Remember:
+
+- `X` contains study hours.
+- `y` contains actual marks.
+
+Now divide the dataset:
+
+```python
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+```
+
+---
+
+## 6. Understand test_size=0.2
+
+```python
+test_size=0.2
+```
+
+This means 20% of the dataset is reserved for testing.
+
+We have 10 students.
+
+Calculation:
+
+```text
+Total Students = 10
+
+Testing = 10 × 0.20 = 2
+
+Training = 10 - 2 = 8
+```
+
+Therefore:
+
+- 8 students are used for training.
+- 2 students are used for testing.
+
+You can also use:
+
+```python
+test_size=0.3
+```
+
+This means:
+
+- 30% testing.
+- 70% training.
+
+Or:
+
+```python
+test_size=0.1
+```
+
+This means:
+
+- 10% testing.
+- 90% training.
+
+---
+
+## 7. Understand random_state=42
+
+```python
+random_state=42
+```
+
+Imagine you divide the students into two groups today.
+
+Tomorrow, you execute the same program again.
+
+Without a fixed random state, the computer may select different students for training and testing.
+
+`random_state=42` helps us get the same split every time we run the same code with the same dataset and settings.
+
+Why 42?
+
+It is simply an example number.
+
+You can also use:
+
+```python
+random_state=10
+```
+
+Or:
+
+```python
+random_state=100
+```
+
+The important point is that we use a fixed integer to make the split reproducible.
+
+---
+
+## 8. Understand the Four Output Variables
+
+Look at this line:
+
+```python
+X_train, X_test, y_train, y_test
+```
+
+Why are there four variables?
+
+Because we are dividing both the input information and the actual answers.
+
+| Variable | Meaning |
+|---|---|
+| X_train | Study hours used for learning |
+| X_test | Study hours kept for testing |
+| y_train | Actual marks used for learning |
+| y_test | Actual marks kept for testing |
+
+Let's understand each one.
+
+### X_train
+
+Contains study hours of the students selected for training.
+
+### y_train
+
+Contains the actual marks of those same training students.
+
+### X_test
+
+Contains study hours of the students selected for testing.
+
+### y_test
+
+Contains the actual marks of those same testing students.
+
+**Important:** The function keeps the correct study-hours and marks pairs together while splitting the data.
+
+---
+
+## 9. Visualize the Complete Process
+
+```text
+             ORIGINAL DATASET
+             10 STUDENTS
+                  |
+                  |
+                  v
+          train_test_split()
+                  |
+          -------------------
+          |                 |
+          v                 v
+    TRAINING DATA       TESTING DATA
+       80%                 20%
+     8 Students          2 Students
+          |                 |
+          v                 |
+    model.fit()             |
+          |                 |
+          v                 |
+     TRAINED MODEL          |
+          |                 |
+          v                 v
+       model.predict(X_test)
+                  |
+                  v
+          PREDICTED MARKS
+                  |
+                  v
+       COMPARE WITH y_test
+                  |
+                  v
+         CHECK PERFORMANCE
+```
+
+---
+
+## 10. Complete Practical
+
+Create a Python file:
+
+```text
+train_test_split_demo.py
+```
+
+Add this code:
+
+```python
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+# Step 1: Create dataset
 
 X = [
     [2], [3], [4], [5], [6],
@@ -487,6 +785,9 @@ X = [
 
 y = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110]
 
+
+# Step 2: Divide dataset
+
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -494,18 +795,82 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-print("Training Data:", X_train)
-print("Testing Data:", X_test)
+
+# Step 3: Display divided data
+
+print("Training Inputs:", X_train)
+print("Training Answers:", y_train)
+
+print("Testing Inputs:", X_test)
+print("Testing Answers:", y_test)
+
+
+# Step 4: Create model
+
+model = LinearRegression()
+
+
+# Step 5: Train model using training data
+
+model.fit(X_train, y_train)
+
+
+# Step 6: Predict using testing data
+
+predictions = model.predict(X_test)
+
+
+# Step 7: Compare actual and predicted marks
+
+print("Actual Marks:", y_test)
+print("Predicted Marks:", predictions)
 ```
 
-Understand the important terms:
+Execute:
 
-- `test_size=0.2` means 20% of the data is reserved for testing.
-- `random_state=42` helps us get the same random split when we run the program again.
-
-The remaining 80% is used for training.
+```bash
+python train_test_split_demo.py
+```
 
 ---
+
+## 11. What Happens After Splitting?
+
+Now we understand the complete Machine Learning process.
+
+### Step 1: Train the model
+
+```python
+model.fit(X_train, y_train)
+```
+
+The computer learns using the training students.
+
+### Step 2: Predict using testing data
+
+```python
+predictions = model.predict(X_test)
+```
+
+We give the model the study hours of students it did not see during training.
+
+### Step 3: Compare actual and predicted marks
+
+```python
+print("Actual Marks:", y_test)
+
+print("Predicted Marks:", predictions)
+```
+
+For example:
+
+```text
+Actual Marks: [40, 90]
+
+Predicted Marks: [40.0, 90.0]
+```
+
+We compare the two outputs to understand whether our model is performing well.
 
 # PART 6: Build a Proper Machine Learning Model
 
