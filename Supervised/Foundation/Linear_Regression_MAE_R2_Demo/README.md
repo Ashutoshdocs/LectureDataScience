@@ -95,16 +95,16 @@ We do not evaluate a model only on the same rows used to train it. The script re
 
 MAE tells us the average size of the prediction error, ignoring whether the prediction was too high or too low.
 
-\[
-MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|
-\]
+$$
+\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n}\left|y_i-\hat{y}_i\right|
+$$
 
 Where:
 
-- \(n\) = number of test examples
-- \(y_i\) = actual value
-- \(\hat{y}_i\) = predicted value
-- \(|y_i-\hat{y}_i|\) = absolute prediction error
+- \(n\) = number of evaluated examples
+- \(y_i\) = actual target value for example \(i\)
+- \(\hat{y}_i\) = predicted target value for example \(i\)
+- \(\left|y_i-\hat{y}_i\right|\) = absolute prediction error for example \(i\)
 
 ### Example
 
@@ -125,9 +125,9 @@ Absolute errors:
 
 Therefore:
 
-\[
-MAE = \frac{2+4+3}{3}=3
-\]
+$$
+\mathrm{MAE} = \frac{2+4+3}{3} = \frac{9}{3} = 3
+$$
 
 **Interpretation:** the predictions are off by 3 score points on average.
 
@@ -143,31 +143,50 @@ MAE = \frac{2+4+3}{3}=3
 
 **R² = R-squared = Coefficient of Determination.**
 
-R² compares the model's prediction errors with the variation in the actual target values. It indicates how much better the model performs than a baseline that always predicts the mean of the target values, on the evaluated dataset.
+R² compares the model's squared prediction errors with the variation in the actual target values. On the evaluated dataset, its reference baseline predicts the mean of the actual target values in that dataset.
 
-\[
-R^2 = 1-\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
+$$
+R^2 = 1 - \frac{\mathrm{SS}_{\mathrm{res}}}{\mathrm{SS}_{\mathrm{tot}}}
+$$
+
+where
+
+$$
+\mathrm{SS}_{\mathrm{res}} = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+$$
+
+and
+
+$$
+\mathrm{SS}_{\mathrm{tot}} = \sum_{i=1}^{n}(y_i-\bar{y})^2
+$$
+
+Therefore, the expanded formula is
+
+$$
+R^2 = 1 -
+\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
 {\sum_{i=1}^{n}(y_i-\bar{y})^2}
-\]
+$$
 
 Where:
 
-- \(y_i\) = actual value
-- \(\hat{y}_i\) = predicted value
-- \(\bar{y}\) = mean of actual target values
-- Numerator = residual sum of squares (model's squared errors)
-- Denominator = total sum of squares (variation around the actual mean)
+- \(y_i\) = actual target value for example \(i\)
+- \(\hat{y}_i\) = predicted target value for example \(i\)
+- \(\bar{y}\) = mean of the actual target values in the evaluated dataset
+- \(\mathrm{SS}_{\mathrm{res}}\) = residual sum of squares (the model's squared errors)
+- \(\mathrm{SS}_{\mathrm{tot}}\) = total sum of squares (variation around the actual target mean)
 
 ### How to interpret R²
 
 | R² value | General interpretation |
 |---:|---|
 | 1.0 | Perfect predictions on the evaluated data |
-| 0.8 | The model accounts for 80% of the target variation relative to the mean baseline |
-| 0.0 | No improvement over predicting the actual test-set mean, under the R² definition |
-| Below 0 | Worse than the mean-baseline predictor on the evaluated data |
+| 0.8 | The model reduces squared error by 80% compared with predicting the test-set mean |
+| 0.0 | Same squared error as predicting the test-set mean |
+| Below 0 | Higher squared error than predicting the test-set mean |
 
-R² is **not necessarily a percentage of predictions that are correct**. It can be negative on test data, and it does not prove that one variable causes another.
+R² is **not the percentage of predictions that are correct**. It can be negative on test data, and it does not prove that one variable causes another.
 
 ## 9. MAE vs R²
 
