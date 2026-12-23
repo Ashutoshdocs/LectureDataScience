@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scikit-learn from Zero: interactive course</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#14213d;--muted:#52607a;--line:#cfd8e6;--outer:#1d4ed8;--inner:#c2185b;--innerbg:#fce7f0;--outerbg:#e4ecfe;--c1:#1d4ed8;--c2:#c2185b;--ok:#0b7a4b;--okbg:#e2f5ec;--bad:#b3261e;--badbg:#fdeceb;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1626;--panel:#182238;--ink:#e8edf7;--muted:#a5b1c8;--line:#34415d;--outer:#8ab4ff;--inner:#ff8dbb;--innerbg:#45223a;--outerbg:#223458;--c1:#5b8def;--c2:#d9558f;--ok:#6fd8a8;--okbg:#15392d;--bad:#ff9d95;--badbg:#45201f;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:286px minmax(0,1fr)}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--panel);padding:20px 12px}
+.brand{font-weight:700;font-size:1.1rem;padding:0 10px}
+.prog{padding:8px 10px 14px;color:var(--muted);font-size:.9rem}
+progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:var(--ok)}
+nav a{display:grid;grid-template-columns:26px 1fr 18px;gap:4px;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.35}
+nav a:hover{background:var(--bg)}nav a[aria-current]{background:var(--outerbg);font-weight:600}
+nav .n{color:var(--muted);font-variant-numeric:tabular-nums}
+nav a.done::after{content:"✓";color:var(--ok);font-weight:700}
+#menu{display:none}
+main{max-width:860px;width:100%;margin:0 auto;padding:36px 28px 80px}
+.part{display:none}.part.show{display:block}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance}h1:focus{outline:none}
+h2{font-size:1.45rem;line-height:1.25;margin:40px 0 10px}h3{font-size:1.18rem;line-height:1.3;margin:30px 0 8px}
+p,ul,ol{margin:0 0 14px;max-width:68ch}li{margin:5px 0}
+a{color:var(--outer)}
+code,.mono{font-family:var(--mono)}code{font-size:.9em;background:var(--outerbg);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre{font:.9rem/1.6 var(--mono);margin:0;overflow-x:auto;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.txt{background:transparent;margin-bottom:18px;line-height:1.45}
+.cb{position:relative;margin-bottom:14px}.cb pre{padding-top:42px}.cb.one pre{padding:12px 84px 12px 16px}.copy{position:absolute;right:6px;top:5px;min-height:32px;padding:4px 10px;font-size:.82rem;background:var(--panel)}
+pre .k,pre .kn,pre .ow,pre .kc,pre .nb{color:var(--outer)}pre .s1,pre .s2,pre .sa,pre .si,pre .nt{color:var(--ok)}pre .c1,pre .c{color:var(--muted)}pre .mi,pre .mf{color:var(--inner)}
+blockquote{margin:0 0 16px;padding:12px 16px;background:var(--outerbg);border-radius:8px}blockquote p:last-child{margin:0}blockquote code{background:var(--panel)}
+.tw{overflow-x:auto;margin-bottom:16px}table{border-collapse:collapse;min-width:min(100%,340px)}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}th{color:var(--muted);font-size:.9rem}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px}summary{cursor:pointer;font-weight:600}
+.demo,.quiz{background:var(--panel);border:2px solid var(--outer);border-radius:12px;padding:20px;margin:24px 0}
+.quiz{border:1px solid var(--line);margin-top:40px}.quiz:empty{display:none}
+.demo h3,.quiz h3{margin:0 0 6px}.demo p:last-child{margin-bottom:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button{font:600 .95rem/1.2 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:7px;padding:9px 14px;min-height:42px;cursor:pointer}
+button.mono{font-family:var(--mono)}
+button:hover:not(:disabled){border-color:var(--outer)}button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-pressed=true],button.main{background:var(--outer);border-color:var(--outer);color:var(--panel)}
+:focus-visible{outline:3px solid var(--outer);outline-offset:2px}
+input:not([type=range]):not([type=checkbox]),textarea,select{font:1rem var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:7px;padding:8px 10px;min-height:42px;min-width:0}
+input[type=range]{width:100%;accent-color:var(--outer);height:30px;margin:0}
+.sl{display:grid;grid-template-columns:minmax(110px,190px) 1fr 62px;gap:12px;align-items:center;margin:4px 0}.sl output{font-family:var(--mono);text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.two>*{min-width:0}
+.big{font-size:1.5rem;font-weight:700;line-height:1.3;margin:10px 0 4px}
+.note{color:var(--muted);font-size:.95rem}
+.msg{border-radius:7px;padding:12px 14px;margin:12px 0 0;overflow-wrap:anywhere;background:var(--outerbg)}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.good{background:var(--okbg)}.good strong{color:var(--ok)}.wrong{background:var(--badbg)}.wrong strong{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:2px solid var(--c1);background:var(--outerbg);border-radius:7px;padding:5px 10px;text-align:center;line-height:1.3;font-size:.92rem;min-width:62px}.chip b{display:block}.chip.t{border:2px dashed var(--c2);background:var(--innerbg)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.92rem;margin:8px 0}.leg svg{vertical-align:-2px;margin-right:6px}
+svg text{fill:var(--muted);font:13px system-ui,"Segoe UI",Roboto,sans-serif}svg text.v{fill:var(--ink);font-weight:600}
+.plot svg{display:block;overflow:visible}.hit{cursor:pointer}.hit:focus{outline:none}.hit:focus circle.d{stroke:var(--ink);stroke-width:3}
+.code{font:.98rem/1.7 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.o{color:var(--outer);font-weight:700}.i{color:var(--inner);font-weight:700}
+.row{display:block;border-radius:4px}.on,.on td{background:var(--innerbg)}
+td input[type=number]{width:68px;appearance:textfield;-moz-appearance:textfield}td input::-webkit-inner-spin-button{appearance:none}
+.grid{display:grid;gap:6px;justify-content:start;margin:12px 0}.cell{width:46px;height:42px;display:grid;place-items:center;border:2px solid var(--c2);border-radius:6px;font:600 1rem var(--mono);background:var(--innerbg)}.cell.flat{border:2px dashed var(--muted);background:none}.gl{font-size:.85rem;color:var(--muted);align-self:center;white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.box{border:1.5px dashed var(--line);border-radius:8px;padding:12px}.box.full{border:2px solid var(--ok);background:var(--okbg)}.box b{display:block}
+.task{display:flex;gap:10px}.task input{width:20px;height:20px;margin-top:5px;flex:none;accent-color:var(--ok)}
+@media(max-width:860px){.app{display:block}nav{position:sticky;height:auto;max-height:100vh;border-right:0;border-bottom:1px solid var(--line);padding:8px 14px;z-index:5}
+ .top{display:flex;align-items:center;justify-content:space-between}.brand{padding:0}#menu{display:block}.prog,#links{display:none}nav.open .prog,nav.open #links{display:block}main{padding:24px 16px 60px}html{scroll-padding-top:74px}}
+@media(max-width:620px){.two{grid-template-columns:1fr}.demo,.quiz{padding:16px 14px}.sl{grid-template-columns:1fr 58px}.sl label{grid-column:1/-1;margin-bottom:-8px}}
+@media print{nav,.foot,.copy,.demo,.quiz{display:none!important}.app{display:block}.part{display:block!important;break-before:page}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav" aria-label="Course parts"><div class="top"><div class="brand">Scikit-learn from Zero</div><button id="menu" aria-expanded="false" aria-controls="links">All parts</button></div>
+<div class="prog"><span id="ptext"></span><progress id="pbar" max="17" value="0" aria-label="Parts finished"></progress></div><div id="links"><a href="#start"><span class="n">·</span><span>Start here</span></a><a href="#part-1-what-is-machine-learning"><span class="n">1</span><span>What is Machine Learning?</span></a><a href="#part-2-setup"><span class="n">2</span><span>Setup</span></a><a href="#part-3-understand-data"><span class="n">3</span><span>Understand data</span></a><a href="#part-4-your-first-model"><span class="n">4</span><span>Your first model</span></a><a href="#part-5-traintest-split"><span class="n">5</span><span>Train/test split</span></a><a href="#part-6-measure-error-with-mae"><span class="n">6</span><span>Measure error with MAE</span></a><a href="#part-7-random_state-in-depth"><span class="n">7</span><span>random_state in depth</span></a><a href="#part-8-types-of-ml-and-the-toolbox"><span class="n">8</span><span>Types of ML and the toolbox</span></a><a href="#part-9-pandas-numpy-and-data-cleaning"><span class="n">9</span><span>Pandas, NumPy and data cleaning</span></a><a href="#part-10-complete-project"><span class="n">10</span><span>Complete project</span></a><a href="#part-11-save-and-load-models"><span class="n">11</span><span>Save and load models</span></a><a href="#part-12-model-versioning"><span class="n">12</span><span>Model versioning</span></a><a href="#part-13-deploy-with-flask"><span class="n">13</span><span>Deploy with Flask</span></a><a href="#part-14-where-to-deploy"><span class="n">14</span><span>Where to deploy</span></a><a href="#part-15-common-errors"><span class="n">15</span><span>Common errors</span></a><a href="#part-16-assignments"><span class="n">16</span><span>Assignments</span></a><a href="#part-17-quick-revision"><span class="n">17</span><span>Quick revision</span></a></div></nav>
+<main>
+<noscript><style>.part{display:block!important}</style><p>Turn on JavaScript to use the demos. All the lessons are still readable below.</p></noscript>
+<section class="part" id="start" data-n="0"><h1 tabindex="-1">Scikit-learn from Zero: Learn, Split, Predict, Save, Deploy</h1>
+<p>A complete beginner course in one file. You start with "What is Machine Learning?" and finish with your own model answering requests through a web API.</p>
+<p>One example runs through the whole course: <strong>predicting a student's marks from study hours.</strong></p>
+<blockquote>
+<p>Expected outputs were produced by running the code on Python 3.13 and scikit-learn 1.9.1. On another version, the last decimals may differ slightly.</p>
+</blockquote>
+<h2 id="learning-path">Learning path</h2>
+<p>Follow this order. Each part uses the one before it.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Part</th>
+<th>Topic</th>
+<th>After this you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><a href="#part-1-what-is-machine-learning">What is Machine Learning?</a></td>
+<td>Explain ML in simple words</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><a href="#part-2-setup">Setup</a></td>
+<td>Run Python with scikit-learn</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><a href="#part-3-understand-data">Understand data</a></td>
+<td>Tell features from target, <code>X</code> from <code>y</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><a href="#part-4-your-first-model">Your first model</a></td>
+<td>Use <code>fit()</code> and <code>predict()</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><a href="#part-5-traintest-split">Train/test split</a></td>
+<td>Test a model honestly</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><a href="#part-6-measure-error-with-mae">Measure error with MAE</a></td>
+<td>Say how wrong a model is</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><a href="#part-7-random_state-in-depth"><strong>random_state in depth</strong></a></td>
+<td>Explain what changes when its value changes</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><a href="#part-8-types-of-ml-and-the-toolbox">Types of ML and the toolbox</a></td>
+<td>Choose the right kind of model</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><a href="#part-9-pandas-numpy-and-data-cleaning">Pandas, NumPy and data cleaning</a></td>
+<td>Prepare real data</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><a href="#part-10-complete-project">Complete project</a></td>
+<td>Train with 5 features from a CSV</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><a href="#part-11-save-and-load-models">Save and load models</a></td>
+<td>Reuse a model without retraining</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><a href="#part-12-model-versioning">Model versioning</a></td>
+<td>Keep old and new models safely</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="#part-13-deploy-with-flask">Deploy with Flask</a></td>
+<td>Get predictions through an API</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="#part-14-where-to-deploy">Where to deploy</a></td>
+<td>Know what Docker and Azure are for</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="#part-15-common-errors">Common errors</a></td>
+<td>Fix the usual problems</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="#part-16-assignments">Assignments</a></td>
+<td>Practise everything</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="#part-17-quick-revision">Quick revision</a></td>
+<td>Revise before an interview or exam</td>
+</tr>
+</tbody>
+</table></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-1-what-is-machine-learning" data-n="1"><h1 tabindex="-1">Part 1: What is Machine Learning?</h1>
+<p>Imagine you run a school. You have records of previous students:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Student</th>
+<th style="text-align: right;">Study hours</th>
+<th style="text-align: right;">Attendance</th>
+<th style="text-align: right;">Final marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">65%</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">70</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">88</td>
+</tr>
+<tr>
+<td>E</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;">95</td>
+</tr>
+</tbody>
+</table></div>
+<p>A new student studies 7 hours. What marks might they get?</p>
+<p>You would look at the old records, notice that more study usually goes with more marks, and guess something between 70 and 88. <strong>Machine Learning is a computer doing the same thing: learning a pattern from examples, then using it on new cases.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Normal programming</th>
+<th>Machine Learning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You write the rules</td>
+<td>You give examples</td>
+</tr>
+<tr>
+<td>Rules + data → answer</td>
+<td>Data + answers → rules (the model)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Scikit-learn</strong> is a Python library with ready-made ML tools. You install it as <code>scikit-learn</code> but import it as <code>sklearn</code>.</p><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-2-setup" data-n="2"><h1 tabindex="-1">Part 2: Setup</h1>
+<p><strong>1. Check Python</strong></p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python3<span class="w"> </span>--version
+</pre></div>
+<p>On Windows, use <code>python --version</code>. If Python is missing, install it from https://www.python.org/downloads/.</p>
+<p><strong>2. Create the project folders</strong></p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre>mkdir<span class="w"> </span>student-marks-prediction
+<span class="nb">cd</span><span class="w"> </span>student-marks-prediction
+mkdir<span class="w"> </span>basics<span class="w"> </span>data<span class="w"> </span>models<span class="w"> </span>src
+</pre></div>
+<p><strong>3. Create a virtual environment</strong></p>
+<p>This keeps each project's libraries separate, so two projects can use different versions.</p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+</pre></div>
+<p><strong>4. Activate it</strong> (repeat this every time you open a new terminal)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux / macOS</td>
+<td><code>source .venv/bin/activate</code></td>
+</tr>
+<tr>
+<td>Windows PowerShell</td>
+<td><code>.\.venv\Scripts\Activate.ps1</code></td>
+</tr>
+<tr>
+<td>Windows Git Bash</td>
+<td><code>source .venv/Scripts/activate</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>5. Install the libraries</strong></p>
+<p>Create <code>requirements.txt</code>:</p>
+<pre class="txt">scikit-learn
+pandas
+numpy
+joblib
+flask</pre>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+<p><strong>6. Check that it works</strong></p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sklearn; print(sklearn.__version__)"</span>
+</pre></div>
+<p>A version number means you are ready.</p>
+<blockquote>
+<p><strong>Important:</strong> run every command in this course from the <code>student-marks-prediction</code> folder. Otherwise paths such as <code>models/...</code> will not be found.</p>
+</blockquote><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-3-understand-data" data-n="3"><h1 tabindex="-1">Part 3: Understand data</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">Study hours</th>
+<th style="text-align: right;">Marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rahul</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr>
+<td>Amit</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td>Priya</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr>
+<td>Neha</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">90</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row</td>
+<td>One example</td>
+<td>Rahul's full record</td>
+</tr>
+<tr>
+<td>Column</td>
+<td>One type of information</td>
+<td>Study hours</td>
+</tr>
+<tr>
+<td><strong>Feature</strong></td>
+<td>Information given to the model</td>
+<td>Age, study hours</td>
+</tr>
+<tr>
+<td><strong>Target</strong></td>
+<td>What we want to predict</td>
+<td>Marks</td>
+</tr>
+</tbody>
+</table></div>
+<p>In code, features are called <code>X</code> and the target is called <code>y</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">21</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">9</span><span class="p">]]</span>   <span class="c1"># one inner list per student</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">45</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">90</span><span class="p">]</span>                       <span class="c1"># one answer per student</span>
+</pre></div>
+<p><strong>Why does <code>X</code> have double brackets?</strong> It is a table with rows and columns. Even with one feature, each student is still a row: <code>[[3], [5], [7]]</code>.</p>
+<p><strong>Why does <code>y</code> have single brackets?</strong> There is only one answer per student.</p><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-4-your-first-model" data-n="4"><h1 tabindex="-1">Part 4: Your first model</h1>
+<p>Create <code>basics/first_model.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">]]</span>     <span class="c1"># study hours</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>          <span class="c1"># marks</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span>         <span class="c1"># 1. create an empty model</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>                    <span class="c1"># 2. teach it with examples</span>
+<span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">5</span><span class="p">]])</span>  <span class="c1"># 3. ask about a new student</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Predicted Marks:"</span><span class="p">,</span> <span class="n">prediction</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/first_model.py
+</pre></div>
+<pre class="txt">Predicted Marks: [50.]</pre>
+<p>The model never saw 5 hours, but it answered 50. It learned the pattern.</p>
+<h3 id="why-is-x-a-2d-list">Why is <code>X</code> a 2D list?</h3>
+<p>Look at the code again. <code>X</code> has double brackets, but <code>y</code> has single brackets:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">]]</span>     <span class="c1"># 2D: a table</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>          <span class="c1"># 1D: a simple list</span>
+</pre></div>
+<p><strong>Scikit-learn always reads <code>X</code> as a table: rows are students, columns are features.</strong> A table has two directions, so it needs a 2D list.</p>
+<pre class="txt">             study_hours
+Student 1        2          ←  [2]
+Student 2        4          ←  [4]
+Student 3        6          ←  [6]
+Student 4        8          ←  [8]
+Student 5       10          ←  [10]
+
+5 rows, 1 column → shape (5, 1)</pre>
+<ul>
+<li>The <strong>outer</strong> brackets hold all the students.</li>
+<li>Each <strong>inner</strong> bracket is one student's features.</li>
+</ul>
+<div class="demo" data-w="table"></div>
+<p><strong>But there is only one feature. Why not write <code>[2, 4, 6, 8, 10]</code>?</strong></p>
+<p>Because that list is unclear. It could mean either of these:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Possible meaning</th>
+<th>Correct 2D form</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 students, 1 feature each</td>
+<td><code>[[2], [4], [6], [8], [10]]</code></td>
+<td>(5, 1)</td>
+</tr>
+<tr>
+<td>1 student, 5 features</td>
+<td><code>[[2, 4, 6, 8, 10]]</code></td>
+<td>(1, 5)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Scikit-learn does not guess. The inner brackets tell it exactly what you mean.</p>
+<div class="demo" data-w="reshape"></div>
+<p><strong>The same form works when you add features.</strong> Each inner list just gets longer:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">]]</span>                <span class="c1"># study hours</span>
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">50</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">65</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">80</span><span class="p">]]</span>    <span class="c1"># study hours, attendance</span>
+</pre></div>
+<p><strong>Why is <code>y</code> 1D?</strong> Each student has only one answer, so a simple list is enough. The first answer belongs to the first row of <code>X</code>, the second to the second row, and so on.</p>
+<p><strong>Why <code>predict([[5]])</code> and not <code>predict([5])</code>?</strong> <code>predict()</code> needs the same table form as <code>fit()</code>. <code>[[5]]</code> means "one student, with one feature: 5 hours". For three students, write <code>[[5], [7], [9]]</code>.</p>
+<div class="demo" data-w="try"></div>
+<h3 id="see-it-yourself">See it yourself</h3>
+<p>Create <code>basics/why_2d.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Shape of X:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>    <span class="c1"># (students, features)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Shape of y:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>    <span class="c1"># (students,)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"One student:   "</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">5</span><span class="p">]]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Three students:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]]))</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="mi">5</span><span class="p">])</span>                     <span class="c1"># wrong: 1D</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Error:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># If your data is a 1D list, turn it into one column</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"After reshape: "</span><span class="p">,</span> <span class="n">hours</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/why_2d.py
+</pre></div>
+<pre class="txt">Shape of X: (5, 1)
+Shape of y: (5,)
+One student:    [50.]
+Three students: [50. 70. 90.]
+Error: Expected 2D array, got 1D array instead:
+After reshape:  (5, 1)</pre>
+<p>In <code>reshape(-1, 1)</code>, the <code>1</code> means one column and the <code>-1</code> means "work out the number of rows for me".</p>
+<blockquote>
+<p><strong>Remember:</strong> <code>X</code> is a table, so use <code>[[ ]]</code>. <code>y</code> is a list of answers, so use <code>[ ]</code>.</p>
+</blockquote>
+<h3 id="what-did-it-learn">What did it learn?</h3>
+<p>Linear regression finds the best straight line through the data:</p>
+<pre class="txt">marks = slope × study_hours + intercept</pre>
+<ul>
+<li><strong>Slope:</strong> how many marks each extra hour adds.</li>
+<li><strong>Intercept:</strong> the predicted marks at zero hours.</li>
+</ul>
+<p>Here the slope is 10 and the intercept is 0, so 5 hours gives 10 × 5 + 0 = 50.</p>
+<p><strong>A trained linear regression model is really just these learned numbers.</strong> Remember this. It explains what changes in Part 7 and what gets saved in Part 11.</p>
+<div class="demo" data-w="line"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-5-traintest-split" data-n="5"><h1 tabindex="-1">Part 5: Train/test split</h1>
+<h3 id="why-split-the-data">Why split the data?</h3>
+<p>If a teacher gives students the exact exam questions in advance, high marks prove nothing. In the same way, testing a model on data it learned from gives a misleading score.</p>
+<p>So we divide the data:</p>
+<ul>
+<li><strong>Training data</strong> teaches the model.</li>
+<li><strong>Testing data</strong> is hidden, then used to check it.</li>
+</ul>
+<pre class="txt">             10 students
+                  |
+          train_test_split()
+          |                |
+     8 for training   2 for testing
+          |                |
+     model.fit()           |
+          |                |
+     trained model → model.predict(X_test)
+                           |
+                  compare with y_test</pre>
+<h3 id="code">Code</h3>
+<p>Create <code>basics/split_demo.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">11</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">110</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>      <span class="c1"># 20% for testing</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>     <span class="c1"># same split every time (see Part 7)</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training inputs: "</span><span class="p">,</span> <span class="n">X_train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training answers:"</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Testing inputs:  "</span><span class="p">,</span> <span class="n">X_test</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Testing answers: "</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Predicted:       "</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">))</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/split_demo.py
+</pre></div>
+<pre class="txt">Training inputs:  [[7], [2], [9], [4], [11], [6], [5], [8]]
+Training answers: [70, 20, 90, 40, 110, 60, 50, 80]
+Testing inputs:   [[10], [3]]
+Testing answers:  [100, 30]
+Predicted:        [100.  30.]</pre>
+<p>The rows were <strong>shuffled</strong> before splitting, but each student's hours stayed with the right marks.</p>
+<div class="demo" data-w="split"></div>
+<h3 id="the-four-outputs">The four outputs</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contains</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X_train</code></td>
+<td>Hours for learning</td>
+<td><code>fit()</code></td>
+</tr>
+<tr>
+<td><code>y_train</code></td>
+<td>Marks for learning</td>
+<td><code>fit()</code></td>
+</tr>
+<tr>
+<td><code>X_test</code></td>
+<td>Hours kept hidden</td>
+<td><code>predict()</code></td>
+</tr>
+<tr>
+<td><code>y_test</code></td>
+<td>True marks for the hidden students</td>
+<td>Checking</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order is always <code>X_train, X_test, y_train, y_test</code>. Mixing it up is a very common mistake.</p>
+<h3 id="test_size">test_size</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Value</th>
+<th style="text-align: right;">Testing</th>
+<th style="text-align: right;">Training</th>
+<th>With 10 students</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">90%</td>
+<td>1 test, 9 train</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">80%</td>
+<td>2 test, 8 train</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">70%</td>
+<td>3 test, 7 train</td>
+</tr>
+</tbody>
+</table></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-6-measure-error-with-mae" data-n="6"><h1 tabindex="-1">Part 6: Measure error with MAE</h1>
+<p><strong>Mean Absolute Error (MAE)</strong> is the average size of the mistakes, ignoring plus or minus.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Student</th>
+<th style="text-align: right;">Actual</th>
+<th style="text-align: right;">Predicted</th>
+<th style="text-align: right;">Mistake</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>MAE = (5 + 5) / 2 = <strong>5 marks</strong>. Lower is better, and 0 is perfect.</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_absolute_error</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">mean_absolute_error</span><span class="p">([</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">],</span> <span class="p">[</span><span class="mi">75</span><span class="p">,</span> <span class="mi">65</span><span class="p">]))</span>   <span class="c1"># 5.0</span>
+</pre></div>
+<p>In Part 5, the MAE is practically 0 because every mark is exactly 10 × hours. Real students are not that neat, so Part 7 uses more realistic marks.</p>
+<div class="demo" data-w="mae"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-7-random_state-in-depth" data-n="7"><h1 tabindex="-1">Part 7: random_state in depth</h1>
+<p>This is the part most beginners find confusing, so we go slowly.</p>
+<h2 id="71-what-is-it">7.1 What is it?</h2>
+<p>Before splitting, <code>train_test_split()</code> shuffles the rows. <code>random_state</code> chooses <strong>which shuffle</strong> you get.</p>
+<p>Think of a huge book of shuffled class lists. <code>random_state=42</code> means "open page 42". Page 42 always shows the same order. Page 10 shows a different one.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random_state=42</code> every time</td>
+<td>Same split on every run</td>
+</tr>
+<tr>
+<td><code>random_state=10</code> instead of 42</td>
+<td>Usually a different split, but the same one each time you use 10</td>
+</tr>
+<tr>
+<td>No <code>random_state</code></td>
+<td>Usually a different split on every run</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The number has no size or quality.</strong> 100 is not "more random" than 7, and 42 is not a magic number. It is only a label.</p>
+<h2 id="72-what-changes-when-the-value-changes">7.2 What changes when the value changes?</h2>
+<p>It is a chain reaction:</p>
+<pre class="txt">random_state changes
+      ↓
+different students go into training and testing
+      ↓
+the model learns from different examples
+      ↓
+slope and intercept change
+      ↓
+predictions change
+      ↓
+MAE changes</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Changes</th>
+<th>Does not change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which students are in train and test</td>
+<td>The original dataset</td>
+</tr>
+<tr>
+<td>Slope and intercept</td>
+<td>The algorithm</td>
+</tr>
+<tr>
+<td>Predictions</td>
+<td>The number of train and test rows</td>
+</tr>
+<tr>
+<td>MAE</td>
+<td>The real relationship between hours and marks</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="73-the-dataset">7.3 The dataset</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Student</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">G</th>
+<th style="text-align: right;">H</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Study hours</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>Marks</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">92</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>test_size=0.25</code>, 6 students train the model and 2 test it.</p>
+<h2 id="74-run-the-experiment">7.4 Run the experiment</h2>
+<p>This is a shorter version of <code>random_state_demo.py</code>. It gives the same numbers.</p>
+<p>Create <code>basics/random_state_short.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_absolute_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">,</span> <span class="s2">"G"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"state  test    slope  intercept   MAE   marks at 6.5h"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">42</span><span class="p">]:</span>     <span class="c1"># 42 is here twice on purpose</span>
+    <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">n_train</span><span class="p">,</span> <span class="n">n_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">state</span>
+    <span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">mae</span> <span class="o">=</span> <span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">))</span>
+    <span class="n">new_student</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mf">6.5</span><span class="p">]])[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">state</span><span class="si">:</span><span class="s2">&lt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">n_test</span><span class="p">))</span><span class="si">:</span><span class="s2">&lt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">coef_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2"> "</span>
+          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">intercept_</span><span class="si">:</span><span class="s2">9.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mae</span><span class="si">:</span><span class="s2">7.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">new_student</span><span class="si">:</span><span class="s2">12.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/random_state_short.py
+</pre></div>
+<pre class="txt">state  test    slope  intercept   MAE   marks at 6.5h
+10     C,D      7.56     23.41    1.22        72.54
+20     F,H      7.64     23.00    0.86        72.68
+42     B,F      7.59     23.49    1.44        72.82
+100    B,E      7.54     23.68    1.11        72.69
+7      C,F      7.60     23.53    1.83        72.93
+42     B,F      7.59     23.49    1.44        72.82</pre>
+<div class="demo" data-w="rs"></div>
+<h2 id="75-read-the-result">7.5 Read the result</h2>
+<ol>
+<li><strong>Different value, different test students.</strong> State 10 tests C and D. State 20 tests F and H.</li>
+<li><strong>The model changes a little.</strong> The slope moves between 7.54 and 7.64.</li>
+<li><strong>The MAE changes a lot.</strong> It goes from 0.86 to 1.83, more than double.</li>
+<li><strong>The predictions hardly move.</strong> For 6.5 hours, every model says about 72.5 to 72.9.</li>
+<li><strong>Both runs of 42 are identical.</strong> That is reproducibility.</li>
+</ol>
+<p>Points 3 and 4 together are the main lesson. The models are nearly the same. The <strong>score</strong> moved mostly because the <strong>exam questions</strong> changed: some test students sit close to the line, others sit further away.</p>
+<h2 id="76-check-one-mae-by-hand">7.6 Check one MAE by hand</h2>
+<p>For <code>random_state=42</code>, the test students are B and F, and the line is <code>marks = 7.59 × hours + 23.49</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Calculation</th>
+<th style="text-align: right;">Predicted</th>
+<th style="text-align: right;">Actual</th>
+<th style="text-align: right;">Mistake</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B (3 h)</td>
+<td>7.59 × 3 + 23.49</td>
+<td style="text-align: right;">46.26</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1.26</td>
+</tr>
+<tr>
+<td>F (7 h)</td>
+<td>7.59 × 7 + 23.49</td>
+<td style="text-align: right;">76.62</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">1.62</td>
+</tr>
+</tbody>
+</table></div>
+<p>MAE = (1.26 + 1.62) / 2 = <strong>1.44</strong>, the same as the program.</p>
+<h2 id="77-how-far-can-luck-go">7.7 How far can luck go?</h2>
+<p>There are only 28 ways to choose 2 test students out of 8. So we can try them all.</p>
+<p>Create <code>basics/all_splits.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_absolute_error</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="s2">"ABCDEFGH"</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">train</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">test</span><span class="p">]</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">([</span><span class="n">X</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">train</span><span class="p">],</span> <span class="p">[</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">train</span><span class="p">])</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">X</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">test</span><span class="p">])</span>
+    <span class="n">mae</span> <span class="o">=</span> <span class="n">mean_absolute_error</span><span class="p">([</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">test</span><span class="p">],</span> <span class="n">predictions</span><span class="p">)</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">mae</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="n">test</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">names</span><span class="p">[</span><span class="n">test</span><span class="p">[</span><span class="mi">1</span><span class="p">]]))</span>
+
+<span class="n">results</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Possible splits:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Luckiest:   </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">  MAE </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unluckiest: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">  MAE </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Average MAE: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">results</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/all_splits.py
+</pre></div>
+<pre class="txt">Possible splits: 28
+Luckiest:   EH  MAE 0.66
+Unluckiest: AD  MAE 2.62
+Average MAE: 1.47</pre>
+<p>Same data, same algorithm, yet the score can be anywhere from <strong>0.66 to 2.62</strong> depending only on the split.</p>
+<p>This also shows that two different <code>random_state</code> values can sometimes give the <strong>same</strong> test students: there are many possible values but only 28 groups.</p>
+<div class="demo" data-w="all"></div>
+<h2 id="78-does-more-data-help">7.8 Does more data help?</h2>
+<p>Yes. Here we create artificial students, try 50 <code>random_state</code> values for each dataset size, and compare the lowest and highest MAE.</p>
+<p>Create <code>basics/size_effect.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_absolute_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"students  lowest  highest   gap"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">800</span><span class="p">,</span> <span class="mi">8000</span><span class="p">]:</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="mi">24</span> <span class="o">+</span> <span class="mf">7.5</span> <span class="o">*</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>   <span class="c1"># a line plus random noise</span>
+
+    <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
+        <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+            <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">state</span>
+        <span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+        <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)))</span>
+
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&lt;9</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">8.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/size_effect.py
+</pre></div>
+<pre class="txt">students  lowest  highest   gap
+8           0.78     4.13   3.35
+80          1.67     3.35   1.68
+800         2.08     2.56   0.48
+8000        2.30     2.46   0.16</pre>
+<p><strong>With little data, <code>random_state</code> moves the score a lot. With plenty of data, it barely matters.</strong></p>
+<div class="demo" data-w="size"></div>
+<h2 id="79-the-wrong-way-to-use-it">7.9 The wrong way to use it</h2>
+<blockquote>
+<p>"State 20 gave the lowest MAE, so I will use <code>random_state=20</code>."</p>
+</blockquote>
+<p><strong>This is a mistake.</strong> You did not find a better model. You found an easier exam. New students will not be easier to predict because of it.</p>
+<p>The right way:</p>
+<ul>
+<li>Choose any integer <strong>before</strong> looking at results, and keep it.</li>
+<li>When comparing two algorithms, use the <strong>same</strong> <code>random_state</code> for both so they take the same exam.</li>
+<li>For a more trustworthy score, use cross-validation.</li>
+</ul>
+<h2 id="710-the-better-way-cross-validation">7.10 The better way: cross-validation</h2>
+<p>Cross-validation splits the data into several groups (folds). Each fold takes one turn as the test set, so <strong>every student is tested once</strong>. Then you average the scores.</p>
+<p>Create <code>basics/cross_validation.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">KFold</span><span class="p">,</span> <span class="n">cross_val_score</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">40</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">])</span>
+
+<span class="n">folds</span> <span class="o">=</span> <span class="n">KFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="o">-</span><span class="n">cross_val_score</span><span class="p">(</span>
+    <span class="n">LinearRegression</span><span class="p">(),</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">folds</span><span class="p">,</span> <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_mean_absolute_error"</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MAE of each fold:"</span><span class="p">,</span> <span class="n">scores</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Average MAE:"</span><span class="p">,</span> <span class="n">scores</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/cross_validation.py
+</pre></div>
+<pre class="txt">MAE of each fold: [1.44 1.5  1.47 1.47]
+Average MAE: 1.47</pre>
+<p>The average, 1.47, matches the average of all 28 splits in 7.7, a much fairer summary than a lucky 0.66 or an unlucky 2.62.</p>
+<p>(Scikit-learn returns the MAE as a negative number because its scoring tools treat "higher" as "better". The minus sign turns it back.)</p>
+<div class="demo" data-w="cv"></div>
+<h2 id="711-random_state-inside-a-model">7.11 random_state inside a model</h2>
+<p>Some algorithms use randomness while <strong>learning</strong>, so they have their own <code>random_state</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What <code>random_state</code> controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train_test_split</code></td>
+<td>Which rows go to train and test</td>
+</tr>
+<tr>
+<td><code>KFold(shuffle=True)</code></td>
+<td>Which rows go into each fold</td>
+</tr>
+<tr>
+<td><code>RandomForestRegressor</code></td>
+<td>Random choices made while building the trees</td>
+</tr>
+<tr>
+<td><code>KMeans</code></td>
+<td>Starting positions of the clusters</td>
+</tr>
+<tr>
+<td><code>LinearRegression</code></td>
+<td>Nothing. It has no <code>random_state</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Create <code>basics/model_random_state.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestRegressor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">]</span>
+
+<span class="c1"># The split is fixed. Only the model's own random_state changes.</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestRegressor</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"model random_state=</span><span class="si">{</span><span class="n">state</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mf">6.5</span><span class="p">]])[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> marks"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/model_random_state.py
+</pre></div>
+<pre class="txt">model random_state=1 -&gt; 66.2 marks
+model random_state=2 -&gt; 67.3 marks
+model random_state=3 -&gt; 68.0 marks
+model random_state=1 -&gt; 66.2 marks</pre>
+<p>The training data was identical, but the predictions still changed. For full reproducibility with such models, set <code>random_state</code> in <strong>both</strong> places.</p>
+<h2 id="712-summary">7.12 Summary</h2>
+<ul>
+<li><code>random_state</code> picks the shuffle. It is a label, not a setting to tune.</li>
+<li>Same value, same data, same code and same library versions → same result.</li>
+<li>A different value can change the split, the learned numbers, the predictions and the score.</li>
+<li>A lower MAE from another value means an easier test, not a better model.</li>
+<li>The effect is large on small data and small on large data.</li>
+</ul><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-8-types-of-ml-and-the-toolbox" data-n="8"><h1 tabindex="-1">Part 8: Types of ML and the toolbox</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Question it answers</th>
+<th>Examples</th>
+<th>Algorithms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Regression</strong></td>
+<td>How much?</td>
+<td>Marks, house price, temperature</td>
+<td>Linear Regression, Decision Tree Regressor, Random Forest Regressor</td>
+</tr>
+<tr>
+<td><strong>Classification</strong></td>
+<td>Which category?</td>
+<td>Spam or not, stay or leave</td>
+<td>Logistic Regression, Decision Tree, Random Forest, K-Nearest Neighbors, SVM, Naive Bayes</td>
+</tr>
+<tr>
+<td><strong>Clustering</strong></td>
+<td>Which items are similar?</td>
+<td>Customer groups</td>
+<td>K-Means, DBSCAN, Hierarchical</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regression and classification learn from known answers (<strong>supervised</strong>). Clustering has no answers to learn from (<strong>unsupervised</strong>).</p>
+<blockquote>
+<p>Despite its name, <strong>Logistic Regression is for classification.</strong></p>
+</blockquote>
+<div class="demo" data-w="sort"></div>
+<h3 id="how-each-type-is-measured">How each type is measured</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Regression</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAE</td>
+<td>Average size of the mistakes</td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>Average squared mistake, so big mistakes count more</td>
+</tr>
+<tr>
+<td>RMSE</td>
+<td>Square root of MSE, back in the original unit</td>
+</tr>
+<tr>
+<td>R²</td>
+<td>How much better than always guessing the average; 1 is perfect</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Classification</th>
+<th>Meaning (spam example)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accuracy</td>
+<td>Share of all emails labelled correctly</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>Of emails marked spam, how many really were?</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>Of all real spam, how much was caught?</td>
+</tr>
+<tr>
+<td>F1 score</td>
+<td>One number that balances precision and recall</td>
+</tr>
+<tr>
+<td>Confusion matrix</td>
+<td>Table of correct and wrong predictions per class</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="useful-scikit-learn-tools">Useful scikit-learn tools</h3>
+<p>Do not memorise these. Come back when you need one.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train_test_split</code></td>
+<td>Divide data into train and test</td>
+</tr>
+<tr>
+<td><code>cross_val_score</code></td>
+<td>Score a model over several splits</td>
+</tr>
+<tr>
+<td><code>StandardScaler</code></td>
+<td>Put features on a similar scale</td>
+</tr>
+<tr>
+<td><code>SimpleImputer</code></td>
+<td>Fill missing values</td>
+</tr>
+<tr>
+<td><code>OneHotEncoder</code></td>
+<td>Turn feature categories into number columns</td>
+</tr>
+<tr>
+<td><code>LabelEncoder</code></td>
+<td>Turn <strong>target</strong> categories into numbers (not for features)</td>
+</tr>
+<tr>
+<td><code>GridSearchCV</code></td>
+<td>Try different model settings</td>
+</tr>
+<tr>
+<td><code>Pipeline</code></td>
+<td>Join preparation and model into one object</td>
+</tr>
+</tbody>
+</table></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-9-pandas-numpy-and-data-cleaning" data-n="9"><h1 tabindex="-1">Part 9: Pandas, NumPy and data cleaning</h1>
+<p><strong>Pandas</strong> works with tables. <strong>NumPy</strong> works with numbers.</p>
+<p>Create <code>basics/pandas_numpy.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"study_hours"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span>
+    <span class="s2">"attendance"</span><span class="p">:</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">90</span><span class="p">],</span>
+    <span class="s2">"marks"</span><span class="p">:</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">90</span><span class="p">],</span>
+<span class="p">})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>       <span class="c1"># first rows</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>        <span class="c1"># (rows, columns)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>   <span class="c1"># count, mean, min, max and more</span>
+<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>              <span class="c1"># column types and missing values</span>
+
+<span class="n">marks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">90</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Average:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">marks</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Highest:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">marks</span><span class="p">))</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/pandas_numpy.py
+</pre></div>
+<p><code>df.tail()</code> shows the last rows and <code>df.columns</code> shows the column names.</p>
+<h3 id="real-data-is-messy">Real data is messy</h3>
+<p>Check for missing values, duplicate records, impossible values (attendance of 150%), text columns, and features on very different scales.</p>
+<p>Create <code>basics/cleaning.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span>
+
+<span class="c1"># Fill a missing value with the average: (4 + 6 + 8) / 3 = 6</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">hours</span><span class="p">))</span>
+
+<span class="c1"># Turn text into number columns</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"gender"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Male"</span><span class="p">,</span> <span class="s2">"Female"</span><span class="p">,</span> <span class="s2">"Male"</span><span class="p">]})</span>
+<span class="n">encoder</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">df</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/cleaning.py
+</pre></div>
+<pre class="txt">[[4.]
+ [6.]
+ [6.]
+ [8.]]
+[[0. 1.]
+ [1. 0.]
+ [0. 1.]]
+[&#x27;gender_Female&#x27; &#x27;gender_Male&#x27;]</pre>
+<blockquote>
+<p><strong>Golden rule:</strong> split first, then call <code>fit</code> for cleaning tools on the <strong>training data only</strong>. If the test data helps compute the average, it is no longer truly hidden. This mistake is called <strong>data leakage</strong>. A <code>Pipeline</code> helps you avoid it.</p>
+</blockquote>
+<div class="demo" data-w="impute"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-10-complete-project" data-n="10"><h1 tabindex="-1">Part 10: Complete project</h1>
+<p>Now the model uses five features instead of one.</p>
+<p>Create <code>data/students.csv</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre>study_hours,attendance_percent,previous_marks,assignments_completed,sleep_hours,final_marks
+2,50,35,3,5,40
+3,55,40,4,6,45
+4,60,45,5,6,52
+5,65,55,6,7,62
+6,70,60,7,7,68
+7,75,65,8,8,75
+8,80,75,9,8,85
+9,90,85,10,8,92
+</pre></div>
+<p>Create <code>src/train.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_absolute_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">FEATURES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"study_hours"</span><span class="p">,</span> <span class="s2">"attendance_percent"</span><span class="p">,</span> <span class="s2">"previous_marks"</span><span class="p">,</span>
+    <span class="s2">"assignments_completed"</span><span class="p">,</span> <span class="s2">"sleep_hours"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/students.csv"</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">FEATURES</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"final_marks"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="n">error</span> <span class="o">=</span> <span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean Absolute Error: </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models/student_model.pkl"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+    <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Model saved successfully!"</span><span class="p">)</span>
+</pre></div>
+<p>Create <code>src/predict.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models/student_model.pkl"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+
+<span class="n">student</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
+    <span class="s2">"study_hours"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+    <span class="s2">"attendance_percent"</span><span class="p">:</span> <span class="mi">85</span><span class="p">,</span>
+    <span class="s2">"previous_marks"</span><span class="p">:</span> <span class="mi">75</span><span class="p">,</span>
+    <span class="s2">"assignments_completed"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span>
+    <span class="s2">"sleep_hours"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>
+<span class="p">}])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Predicted Final Marks: </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">student</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<div class="cb"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>src/train.py
+python<span class="w"> </span>src/predict.py
+</pre></div>
+<pre class="txt">Mean Absolute Error: 0.83
+Model saved successfully!
+Predicted Final Marks: 78.25</pre>
+<p><strong>Do not trust this 0.83 too much.</strong> The model learned 5 features from only 6 students and was tested on 2. Part 7 showed how much luck affects such a score. This dataset is for learning the steps, not for real predictions.</p>
+<div class="demo" data-w="proj"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-11-save-and-load-models" data-n="11"><h1 tabindex="-1">Part 11: Save and load models</h1>
+<h3 id="why-save">Why save?</h3>
+<p>When a Python program ends, everything in its memory is gone, including the trained model. If training takes 30 minutes, you do not want to repeat it for every prediction.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Machine Learning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Studies old results</td>
+<td><code>model.fit()</code></td>
+</tr>
+<tr>
+<td>Writes the knowledge in a notebook</td>
+<td>Save the model</td>
+</tr>
+<tr>
+<td>Opens the notebook tomorrow</td>
+<td>Load the model</td>
+</tr>
+<tr>
+<td>Estimates a new student's marks</td>
+<td><code>model.predict()</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="txt">TRAINING (sometimes)              PREDICTION (many times)
+data → fit() → save file    →     load file → predict() → marks</pre>
+<p>These can be two separate programs, as <code>train.py</code> and <code>predict.py</code> already are. The prediction program <strong>does not need the training data</strong>.</p>
+<div class="demo" data-w="save"></div>
+<h3 id="pickle">Pickle</h3>
+<p><code>pickle</code> comes with Python. You used it in Part 10:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models/student_model.pkl"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>   <span class="c1"># w = write, b = binary</span>
+    <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models/student_model.pkl"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>   <span class="c1"># r = read, b = binary</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+</pre></div>
+<p>It is binary because the file holds object data, not readable text.</p>
+<h3 id="joblib">Joblib</h3>
+<p>Joblib is shorter to write and handles large number arrays well. Installing scikit-learn installs it too.</p>
+<p>Create <code>basics/joblib_demo.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">joblib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">([[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">]],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">100</span><span class="p">])</span>
+<span class="n">joblib</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"models/simple_model.joblib"</span><span class="p">)</span>
+
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">joblib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"models/simple_model.joblib"</span><span class="p">)</span>   <span class="c1"># no fit() needed</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Predicted Marks: </span><span class="si">{</span><span class="n">loaded</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">7</span><span class="p">]])[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>basics/joblib_demo.py
+</pre></div>
+<pre class="txt">Predicted Marks: 70.0</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Pickle</th>
+<th>Joblib</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installation</td>
+<td>Built into Python</td>
+<td>External package</td>
+</tr>
+<tr>
+<td>Usage</td>
+<td>You open the file yourself</td>
+<td>Give it a file name</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>General Python objects</td>
+<td>Models with large arrays</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="two-safety-rules">Two safety rules</h3>
+<ol>
+<li><strong>Only load model files you trust.</strong> Loading a pickle or joblib file can run harmful code hidden inside it.</li>
+<li><strong>Load with the same scikit-learn version used for saving.</strong> Other versions may warn, fail or behave differently. Run <code>pip freeze &gt; requirements-lock.txt</code> to record exact versions.</li>
+</ol><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-12-model-versioning" data-n="12"><h1 tabindex="-1">Part 12: Model versioning</h1>
+<p>You train a new model and overwrite the old file. Then the new one turns out worse, and the old one is gone. <strong>Versioning means keeping every version, so you can go back (roll back).</strong></p>
+<p>A bank might update its fraud model and suddenly get far too many false alerts. With versions, it can return to the previous model while it investigates.</p>
+<p>Here version 1 learns from students A to E, and version 2 from all eight.</p>
+<p>Create <code>src/train_versions.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">joblib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sklearn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">hours</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">]]</span>
+<span class="n">marks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">version</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"v1"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"v2"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">hours</span><span class="p">[:</span><span class="n">rows</span><span class="p">],</span> <span class="n">marks</span><span class="p">[:</span><span class="n">rows</span><span class="p">])</span>
+    <span class="n">joblib</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"models/student_model_</span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">.joblib"</span><span class="p">)</span>
+
+    <span class="n">details</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"version"</span><span class="p">:</span> <span class="n">version</span><span class="p">,</span>
+        <span class="s2">"trained_on"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()),</span>
+        <span class="s2">"algorithm"</span><span class="p">:</span> <span class="s2">"LinearRegression"</span><span class="p">,</span>
+        <span class="s2">"training_rows"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
+        <span class="s2">"sklearn_version"</span><span class="p">:</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"models/student_model_</span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">details</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">: trained on </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> students, "</span>
+          <span class="sa">f</span><span class="s2">"predicts </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">7</span><span class="p">]])[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> for 7 hours"</span><span class="p">)</span>
+
+<span class="c1"># Choose the version the application will use</span>
+<span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="s2">"models/student_model_v2.joblib"</span><span class="p">,</span> <span class="s2">"models/current_model.joblib"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"current_model is now v2"</span><span class="p">)</span>
+</pre></div>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>src/train_versions.py
+</pre></div>
+<pre class="txt">v1: trained on 5 students, predicts 75.30 for 7 hours
+v2: trained on 8 students, predicts 76.29 for 7 hours
+current_model is now v2</pre>
+<p>To roll back, copy <code>student_model_v1.joblib</code> over <code>current_model.joblib</code> and restart the application.</p>
+<p><strong>Compare versions fairly.</strong> If v1 has an MAE of 8, v2 has 5 and v3 has 3, then v3 looks best, but only if all three were tested on the <strong>same</strong> data that <strong>none</strong> of them trained on. Otherwise you are comparing different exams, as in Part 7.</p>
+<p>It is also useful to record the dataset version, Python version and evaluation results. Larger teams use tools such as MLflow, Azure Machine Learning or Weights &amp; Biases.</p>
+<div class="demo" data-w="ver"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-13-deploy-with-flask" data-n="13"><h1 tabindex="-1">Part 13: Deploy with Flask</h1>
+<p>A school principal will not open a terminal and run Python. <strong>Deployment means making the model available to other people and programs.</strong></p>
+<p>An <strong>API</strong> is a way for two programs to talk. Think of a restaurant: you give the waiter an order, the kitchen prepares it, and the waiter brings the food. You never enter the kitchen.</p>
+<pre class="txt">Website → sends study hours → Flask API → model.predict()
+Website ← receives marks    ← Flask API ←</pre>
+<p>Create <code>src/app.py</code>:</p>
+<div class="cb"><button class="copy" type="button">Copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">joblib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">jsonify</span><span class="p">,</span> <span class="n">request</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">joblib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"models/current_model.joblib"</span><span class="p">)</span>   <span class="c1"># load once, at startup</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">home</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Student Marks Prediction API is Running!"</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">():</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">get_json</span><span class="p">(</span><span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">hours</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"study_hours"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="c1"># Check the input before using it</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"study_hours must be a number"</span><span class="p">}),</span> <span class="mi">400</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">hours</span> <span class="o">&lt;=</span> <span class="mi">12</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"study_hours must be between 0 and 12"</span><span class="p">}),</span> <span class="mi">400</span>
+
+    <span class="n">marks</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="n">hours</span><span class="p">]])[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">marks</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">marks</span><span class="p">))</span>              <span class="c1"># keep marks within 0-100</span>
+
+    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"study_hours"</span><span class="p">:</span> <span class="n">hours</span><span class="p">,</span> <span class="s2">"predicted_marks"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">marks</span><span class="p">,</span> <span class="mi">2</span><span class="p">)})</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+<p>Run <code>src/train_versions.py</code> first so that <code>current_model.joblib</code> exists. Then start the API:</p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>python<span class="w"> </span>src/app.py
+</pre></div>
+<p>Open http://127.0.0.1:5000 in a browser. You should see <code>Student Marks Prediction API is Running!</code></p>
+<h3 id="ask-for-a-prediction">Ask for a prediction</h3>
+<p>Keep the app running and open a <strong>second</strong> terminal.</p>
+<p>Linux, macOS or Git Bash:</p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:5000/predict<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"study_hours": 7}'</span>
+</pre></div>
+<p>Windows PowerShell:</p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre><span class="nb">Invoke-RestMethod</span> <span class="n">-Method</span> <span class="n">Post</span> <span class="n">-Uri</span> <span class="n">http</span><span class="p">://</span><span class="n">127</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span><span class="p">:</span><span class="n">5000</span><span class="p">/</span><span class="n">predict</span> <span class="n">-ContentType</span> <span class="s2">"application/json"</span> <span class="n">-Body</span> <span class="s1">'{"study_hours": 7}'</span>
+</pre></div>
+<p>The API returns:</p>
+<div class="cb one"><button class="copy" type="button">Copy</button><pre><span class="p">{</span><span class="nt">"predicted_marks"</span><span class="p">:</span><span class="mf">76.29</span><span class="p">,</span><span class="nt">"study_hours"</span><span class="p">:</span><span class="mi">7</span><span class="p">}</span>
+</pre></div>
+<p>Press <code>Ctrl + C</code> in the first terminal to stop the app.</p>
+<div class="demo" data-w="api"></div>
+<h3 id="why-check-the-input">Why check the input?</h3>
+<ul>
+<li>Without a check, a request that forgets <code>study_hours</code> crashes with a 500 error.</li>
+<li>The simple Part 4 model would predict <strong>200 marks</strong> for 20 hours. It continues its straight line forever and does not know that marks stop at 100. Be careful with inputs outside the range the model learned from.</li>
+</ul>
+<blockquote>
+<p>This is a demo on your own computer. A real service also needs security, login where appropriate, monitoring, and a production web server instead of Flask's built-in one.</p>
+</blockquote><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-14-where-to-deploy" data-n="14"><h1 tabindex="-1">Part 14: Where to deploy</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>In simple words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local Python program</td>
+<td>Predictions on your own computer</td>
+</tr>
+<tr>
+<td>Flask / FastAPI</td>
+<td>Other programs can ask for predictions</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>Packs the app and its libraries so it runs the same elsewhere</td>
+</tr>
+<tr>
+<td>Azure VM</td>
+<td>A rented computer that you manage</td>
+</tr>
+<tr>
+<td>Azure App Service</td>
+<td>Hosts your web app while Azure manages the servers</td>
+</tr>
+<tr>
+<td>Azure Machine Learning</td>
+<td>Manages training, models, deployment and monitoring</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Docker</strong> solves "it works on my laptop but not on yours":</p>
+<pre class="txt">Model + app + libraries → Docker image → container → users call the API</pre>
+<p><strong>A possible Azure path:</strong></p>
+<pre class="txt">Train → save model → upload app and model → App Service or VM → users call the API</pre><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-15-common-errors" data-n="15"><h1 tabindex="-1">Part 15: Common errors</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Usual cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>No module named 'sklearn'</code></td>
+<td>Environment not active, or library missing</td>
+<td>Activate <code>.venv</code>, then <code>pip install scikit-learn</code></td>
+</tr>
+<tr>
+<td><code>Expected 2D array, got 1D array instead</code></td>
+<td>Wrote <code>predict([5])</code></td>
+<td>Write <code>predict([[5]])</code></td>
+</tr>
+<tr>
+<td><code>Found input variables with inconsistent numbers of samples</code></td>
+<td><code>X</code> and <code>y</code> have different lengths</td>
+<td>Give one answer per row</td>
+</tr>
+<tr>
+<td><code>This LinearRegression instance is not fitted yet</code></td>
+<td><code>predict()</code> before <code>fit()</code></td>
+<td>Call <code>fit()</code> or load a trained model</td>
+</tr>
+<tr>
+<td><code>FileNotFoundError: models/...</code></td>
+<td>Wrong folder, or model not trained yet</td>
+<td>Go to the project folder and train first</td>
+</tr>
+<tr>
+<td><code>X has 1 features, but LinearRegression is expecting 5 features</code></td>
+<td>Input does not match training</td>
+<td>Send the same features, in the same order</td>
+</tr>
+<tr>
+<td><code>InconsistentVersionWarning</code></td>
+<td>Saved with another scikit-learn version</td>
+<td>Install the original version or retrain</td>
+</tr>
+<tr>
+<td>Results change on every run</td>
+<td>No <code>random_state</code></td>
+<td>Set a fixed integer</td>
+</tr>
+</tbody>
+</table></div>
+<div class="demo" data-w="find"></div><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-16-assignments" data-n="16"><h1 tabindex="-1">Part 16: Assignments</h1>
+<ol>
+<li><strong>First model.</strong> Train on the Part 4 data and predict marks for 9 hours. Calculate the answer by hand first.</li>
+<li><strong>Split.</strong> Change <code>test_size</code> in <code>split_demo.py</code> to 0.3. How many students are now in each group?</li>
+<li><strong>random_state.</strong> Add the values 1, 2 and 3 to <code>random_state_short.py</code>. Record the test students and MAE for each. Do any two values pick the same students?</li>
+<li><strong>No random_state.</strong> Remove <code>random_state</code> from <code>split_demo.py</code> and run it three times. What do you notice?</li>
+<li><strong>Calculate by hand.</strong> Using the 7.6 method, check the MAE for <code>random_state=20</code>. Use slope 7.642857 and intercept 23.</li>
+<li><strong>Save and load.</strong> Train and save a model in one file. Load it in another and predict for 5 hours without calling <code>fit()</code>.</li>
+<li><strong>Versioning.</strong> Switch <code>current_model</code> back to v1, restart the API, and check that the prediction for 7 hours changes.</li>
+<li><strong>Deployment.</strong> Send the API 20 hours, then the text <code>"seven"</code>, then <code>{}</code>. Explain each response.</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>90 marks (10 × 9 + 0).</li>
+<li>3 for testing and 7 for training.</li>
+<li>Compare your lists of test students. A match is possible because only 28 pairs exist.</li>
+<li>The groups usually change on each run.</li>
+<li>F: 7.642857 × 7 + 23 = 76.50, mistake 1.50. H: 7.642857 × 9 + 23 = 91.79, mistake 0.21. MAE = (1.50 + 0.21) / 2 ≈ 0.86.</li>
+<li>50 marks with the Part 4 data.</li>
+<li>It changes from 76.29 to 75.3.</li>
+<li>All three return error 400: the first is outside 0 to 12, the second is not a number, and the third has no <code>study_hours</code>.</li>
+</ol>
+</details><div class="quiz"></div><div class="foot"></div></section>
+<section class="part" id="part-17-quick-revision" data-n="17"><h1 tabindex="-1">Part 17: Quick revision</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What are <code>X</code> and <code>y</code>?</td>
+<td>Features (input) and target (answer)</td>
+</tr>
+<tr>
+<td>What does <code>fit()</code> do?</td>
+<td>Learns from examples</td>
+</tr>
+<tr>
+<td>What does <code>predict()</code> do?</td>
+<td>Answers for new data</td>
+</tr>
+<tr>
+<td>Why split the data?</td>
+<td>To test on data the model has not seen</td>
+</tr>
+<tr>
+<td>What is MAE?</td>
+<td>The average size of the mistakes</td>
+</tr>
+<tr>
+<td>What does <code>random_state</code> do?</td>
+<td>Fixes the shuffle so results can be repeated</td>
+</tr>
+<tr>
+<td>Does <code>random_state=42</code> make a better model?</td>
+<td>No, it is only a label</td>
+</tr>
+<tr>
+<td>Why can the MAE change with <code>random_state</code>?</td>
+<td>Different students are used to train and test</td>
+</tr>
+<tr>
+<td>How do I get a more reliable score?</td>
+<td>Cross-validation and more data</td>
+</tr>
+<tr>
+<td>Why save a model?</td>
+<td>To reuse it without retraining</td>
+</tr>
+<tr>
+<td>Why version models?</td>
+<td>To compare them and roll back</td>
+</tr>
+<tr>
+<td>What is deployment?</td>
+<td>Making the model available to users and programs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-whole-course-in-one-picture">The whole course in one picture</h3>
+<pre class="txt">Collect data → Clean → Choose X and y → Split (random_state)
+   → fit() → predict() → Check MAE → Save → Version → Deploy</pre>
+<h3 id="final-folder-structure">Final folder structure</h3>
+<pre class="txt">student-marks-prediction/
+├── basics/              practice files from Parts 4 to 11
+├── data/
+│   └── students.csv
+├── models/              saved models and their details
+├── src/
+│   ├── train.py
+│   ├── predict.py
+│   ├── train_versions.py
+│   └── app.py
+├── requirements.txt
+└── README.md</pre>
+<p><strong>What to learn next:</strong> pipelines, decision trees and random forests, classification metrics, then MLflow and Docker.</p>
+<div class="demo" data-w="final"></div><div class="quiz"></div><div class="foot"></div></section>
+</main></div>
+<script>
+const D={"p8": ["62173054", "72160435", "41623750", "57463102", "47301562", "72410563", "05674312", "25063147", "70265143", "71230546", "23670451", "26457301", "46021573", "14356702", "56721403", "23167450", "24035761", "43250617", "45671032", "14302765", "57016423", "27356401", "13270645", "74521063", "75641032", "30157264", "37421065", "27145603", "62304571", "71602435", "31204675", "41365702", "61024537", "67315204", "30457621", "25036741", "47361025", "25106437", "72406531", "35240671", "71240536", "65172430", "15072436", "37562104", "52076134", "52104763", "61324075", "21435067", "52764130", "31674052", "45621370", "24370516", "21076345", "40273651", "64301257", "47613025", "17632045", "13420567", "42567103", "02763541", "47603215", "14570623", "64735102", "65102374", "20537164", "34217056", "05612374", "07641253", "15306427", "45027136", "15340276", "61240753", "74165230", "53140726", "74025136", "42561370", "63475201", "25013647", "34721065", "16403257", "01562347", "52647013", "60415723", "71345602", "37450612", "76134502", "21635704", "01427356", "43562170", "50217463", "16047253", "43015762", "01456372", "72160435", "51467023", "57402316", "60315724", "74056132", "60513472", "62450731", "14526370"], "p10": ["2849167305", "2964031785", "4150723698", "5412967038", "3849260157", "9524710863", "8170652439", "8502197364", "8690257143", "8472193065", "8256310749", "7826451309", "5870493216", "3561478902", "3905421768", "2613709458", "6207843159", "7253409861", "7904216583", "1796843025", "7185026943", "1273560489", "2196370845", "5829471063", "9487561032", "5138029764", "8497231065", "4291567083", "9287304651", "8617029435", "0123647895", "4138596072", "9128304657", "8359162074", "0982734561", "6235804179", "3974810625", "4901783265", "8079264351", "2178536409", "4381290576", "5678192430", "8150729436", "3968251704", "2790685134", "2418965703", "7019632485", "2145380967", "7526984130", "9031724658", "7862415390", "3426781059", "9183204675", "1206473859", "4863901725", "4021369587", "6189320745", "3814720956", "4268951703", "2648095371", "5874903261", "6415970823", "0469537182", "5938610274", "2053918764", "3246170985", "0891652374", "0479618253", "6135089472", "3825091476", "5819734026", "4536912087", "0419752638", "7413508926", "0576328149", "6472591308", "6349520871", "2196053847", "3249810765", "9581620437", "0914587236", "7284596013", "1604857923", "9143568072", "3692074581", "9621785340", "2651837904", "2475103896", "9356421708", "1780296543", "8106594732", "3081674592", "7051846923", "2836791045", "4678193502", "8140257936", "0832517964", "7120684593", "0573286914", "8542670931", "7615420398"], "folds": [[1, 5], [0, 7], [2, 4], [3, 6]], "coef": [2.7499999999999973, -0.7666666666666673, 0.9333333333333345, 2.749999999999999, -0.8333333333333355], "b0": 36.08333333333334};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s'),f2=n=>(Math.abs(n)<1e-6?0:n-1e-9).toFixed(2),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const say=(host,kind,title,text)=>{const b=el('div','msg '+kind);if(title){const p=el('p');p.append(el('strong','',title));b.append(p)}if(text)b.append(el('p','',text));host.replaceChildren(b)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('skl-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('skl-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* The 8 students, and real least-squares fitting */
+const H=[2,3,4,5,6,7,8,9],M=[40,45,52,62,68,75,85,92],N='ABCDEFGH',ALL=[0,1,2,3,4,5,6,7];
+function fit(ix){const mx=mean(ix.map(i=>H[i])),my=mean(ix.map(i=>M[i]));let a=0,b=0;ix.forEach(i=>{a+=(H[i]-mx)*(M[i]-my);b+=(H[i]-mx)**2});return{m:a/b,b:my-a/b*mx}}
+const at=(k,h)=>k.m*h+k.b,mae=(k,ix)=>mean(ix.map(i=>Math.abs(M[i]-at(k,H[i]))));
+function exam(test){const train=ALL.filter(i=>!test.includes(i)),k=fit(train);return{...k,test:[...test].sort(),train,mae:mae(k,test),new:at(k,6.5)}}
+
+/* Charts redraw to fit their box */
+function plot(host,draw){let last=0;const go=()=>{const w=host.clientWidth;if(w){last=w;host.innerHTML=draw(w)}};new ResizeObserver(()=>{if(host.clientWidth!==last)go()}).observe(host);return go}
+const mark=(x,y,t,r=6)=>t?`<path d="M${x} ${y-r-2}L${x+r+2} ${y}L${x} ${y+r+2}L${x-r-2} ${y}Z" fill="var(--c2)" stroke="var(--panel)" stroke-width="2"/>`:`<circle class="d" cx="${x}" cy="${y}" r="${r}" fill="var(--c1)" stroke="var(--panel)" stroke-width="2"/>`;
+const legend=(...a)=>'<div class="leg">'+a.map(([t,s])=>`<span><svg width="18" height="18">${mark(9,9,t)}</svg>${s}</span>`).join('')+'</div>';
+function scatter(w,k,test=[],gaps=test){
+  const h=300,L=38,B=38,T=20,R=14,x=v=>L+(v-1)/9*(w-L-R),y=v=>T+(105-v)/85*(h-T-B);let s=`<svg width="${w}" height="${h}" role="img" aria-label="Study hours against marks, with the model line">`;
+  [20,40,60,80,100].forEach(v=>s+=`<path d="M${L} ${y(v)}H${w-R}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  [2,4,6,8,10].forEach(v=>s+=`<text x="${x(v)}" y="${h-B+18}" text-anchor="middle">${v}</text>`);
+  s+=`<text x="${(w+L)/2}" y="${h-2}" text-anchor="middle">Study hours</text><text x="${L+4}" y="${T-2}">Marks</text>`;
+  if(k)s+=`<svg x="0" y="${T}" width="${w}" height="${h-T-B}"><path d="M${x(1)} ${y(at(k,1))-T}L${x(10)} ${y(at(k,10))-T}" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  if(k)gaps.forEach(i=>s+=`<path d="M${x(H[i])} ${y(M[i])}V${Math.max(T,Math.min(h-B,y(at(k,H[i]))))}" stroke="var(--c2)" stroke-width="2"/>`);
+  ALL.forEach(i=>{const t=test.includes(i);s+=`<g>${mark(x(H[i]),y(M[i]),t)}<title>Student ${N[i]}: ${H[i]} hours, ${M[i]} marks${k?', predicted '+f2(at(k,H[i])):''}</title><text class="v" x="${x(H[i])-10}" y="${y(M[i])-9}" text-anchor="end">${N[i]}</text></g>`});
+  return s+'</svg>'}
+function slider(host,label,min,max,step,val,on,unit=''){const r=el('div','sl'),l=el('label','',label),i=el('input'),o=el('output');i.type='range';Object.assign(i,{min,max,step,id:'s'+Math.random().toString(36).slice(2)});i.value=val;l.htmlFor=i.id;
+  const sh=()=>o.textContent=i.value+unit;i.oninput=()=>{sh();on(+i.value)};sh();r.append(l,i,o);host.append(r);return v=>{i.value=v;sh()}}
+const head=(h,t,p)=>{h.innerHTML=`<h3>${t}</h3><p>${p}</p>`};
+const div=(h,c)=>{const d=el('div',c);h.append(d);return d};
+const btn=(h,t,f,c)=>{const b=el('button',c,t);b.type='button';b.onclick=f;h.append(b);return b};
+const live=d=>{d.setAttribute('aria-live','polite');return d};
+function choose(host,items,on,first){const bs=items.map(([v,t,c])=>btn(host,t,()=>pick(v),c));const pick=v=>{bs.forEach((b,i)=>b.setAttribute('aria-pressed',items[i][0]===v));on(v)};pick(first);return pick}
+
+const W={
+table(h){head(h,'Try it: change the table, watch the list','Edit a number, add a student or add a feature. Point to a row to find the same student in the code.');
+  let rows=[[2,50,20],[4,65,40],[6,80,60],[8,90,80],[10,95,100]],two=false;const names=['Study hours','Attendance %','Marks (y)'];
+  const b=div(h,'bar'),add=btn(b,'Add student',()=>{rows.push([Math.min(12,rows.length*2+2),95,100]);draw()}),rem=btn(b,'Remove student',()=>{rows.pop();draw()}),ft=btn(b,'Add attendance',()=>{two=!two;ft.textContent=two?'Remove attendance':'Add attendance';draw()});
+  const g=div(h,'two'),L=div(g,'tw'),R=div(g),code=div(R,'code'),sh=live(el('p','big')),nt=el('p','note');sh.style.fontSize='1.05rem';R.append(sh,nt);
+  const on=i=>$$('[data-i]',h).forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+  function txt(){code.replaceChildren();rows.forEach((r,i)=>{const s=el('span','row');s.dataset.i=i;s.append(i?'     ':'X = ');if(!i)s.append(el('span','o','['));s.append(el('span','i','['),two?r[0]+', '+r[1]:''+r[0],el('span','i',']'));s.append(i<rows.length-1?',':el('span','o',']'));s.onmouseenter=()=>on(i);s.onmouseleave=()=>on(-1);code.append(s)});
+    code.append(el('span','row',' '),el('span','row','y = ['+rows.map(r=>r[2]).join(', ')+']'));sh.textContent=`X has shape (${rows.length}, ${two?2:1}): ${plural(rows.length,'student')}, ${two?'2 features':'1 feature'}`;nt.textContent=`y has shape (${rows.length},). It stays 1D because each student has one answer.`}
+  function draw(){const cs=two?[0,1,2]:[0,2],t=el('table'),hr=el('tr');hr.append(el('th','','Student'));cs.forEach(c=>hr.append(el('th','',names[c])));t.append(hr);
+    rows.forEach((r,i)=>{const tr=el('tr');tr.dataset.i=i;tr.append(el('td','',''+(i+1)));cs.forEach(c=>{const d=el('td'),n=el('input');n.type='number';n.value=r[c];n.setAttribute('aria-label',names[c]+', student '+(i+1));n.oninput=()=>{if(n.value!==''){r[c]=+n.value;txt();on(i)}};n.onblur=()=>n.value=r[c];n.onfocus=()=>on(i);d.append(n);tr.append(d)});tr.onmouseenter=()=>on(i);tr.onmouseleave=()=>on(-1);t.append(tr)});
+    L.replaceChildren(t);rem.disabled=rows.length<2;add.disabled=rows.length>7;txt()}
+  draw()},
+
+reshape(h){head(h,'Try it: give the plain list a meaning','The same five numbers can become two different tables.');const nums=[2,4,6,8,10],X={
+  flat:['[2, 4, 6, 8, 10]','Shape (5,): no rows and columns','Unclear. Scikit-learn stops with an error.'],col:['[[2], [4], [6], [8], [10]]','Shape (5, 1): 5 students, 1 feature','This is what we want: each number is a different student’s study hours.'],row:['[[2, 4, 6, 8, 10]]','Shape (1, 5): 1 student, 5 features','A valid table, but with another meaning: all five numbers describe one student.']};
+  const b=div(h,'bar'),two=div(h,'two'),a=div(two),g=div(a,'grid'),r=live(div(two));a.style.overflowX='auto';
+  choose(b,[['flat','Plain list'],['col','reshape(-1, 1)','mono'],['row','reshape(1, -1)','mono']],m=>{g.replaceChildren();g.style.gridTemplateColumns=m==='col'?'auto auto':(m==='row'?'auto ':'')+'repeat(5,auto)';if(m==='row'){g.append(el('span'));nums.forEach((_,i)=>g.append(el('span','gl','F'+(i+1))))}
+    nums.forEach((n,i)=>{if(m==='col'||m==='row'&&!i)g.append(el('span','gl','Student '+(i+1)));g.append(el('div','cell'+(m==='flat'?' flat':''),''+n))});r.replaceChildren(el('div','code',X[m][0]),el('p','',X[m][1]+'. '+X[m][2]))},'flat')},
+
+try(h){head(h,'Try it: predict() with any brackets','This model learned from one feature, study hours. Pick an input or type your own.');
+  const ex=div(h,'bar'),f=el('form','bar'),l=el('label','mono','model.predict('),i=el('input');i.value='[5]';i.id='pin';i.style.flex='1 1 150px';i.autocomplete='off';i.spellcheck=false;l.htmlFor='pin';const go=el('button','main','Run');f.append(l,i,el('span','mono',')'),go);h.append(f);const out=live(div(h));h.append(el('p','note','This copies scikit-learn’s behaviour for one small model. Python is not running here.'));
+  const shape=a=>{if(!Array.isArray(a))return[];const s=a.map(shape);return s.some(x=>!x||''+x!==''+s[0]||x.length!==s[0].length)?null:[a.length,...(s[0]||[])]},num=a=>Array.isArray(a)?a.every(num):typeof a==='number';
+  const wrap=v=>'['+v.map(n=>'['+n+']').join(', ')+']';
+  function run(){let v;try{v=JSON.parse(i.value)}catch(e){}if(v===undefined||!num(v))return say(out,'wrong','This page cannot read that input','Use only numbers, commas and square brackets, and close every bracket. Example: [[5]]');
+    const s=shape(v),bad=(t,p)=>say(out,'wrong','ValueError: '+t,p);
+    if(!s)return bad('setting an array element with a sequence…','The rows do not match. Every inner list needs the same number of features.');
+    if(!s.length)return bad('Expected 2D array, got scalar array instead','This is one bare number. Write [['+v+']]');
+    if(s.length===1)return bad('Expected 2D array, got 1D array instead',v.length?(v.length===1?'One pair of brackets is missing. Write ':'Give each student their own brackets: ')+wrap(v):'The list is empty. Give at least one student: [[5]]');
+    if(s.length>2)return bad(`Found array with dim ${s.length}, while dim <= 2 is required by LinearRegression.`,'Use exactly two levels of brackets: [[5]]');
+    if(!s[1])return bad(`Found array with 0 feature(s) (shape=(${s[0]}, 0)) while a minimum of 1 is required by LinearRegression.`,'Put the hours inside: [[5]]');
+    if(s[1]>1)return bad(`X has ${s[1]} features, but LinearRegression is expecting 1 features as input.`,'The table is valid, but this model learned from hours only. For separate students, write '+wrap(v.flat()));
+    say(out,'good',`It works: ${plural(s[0],'student')}, 1 feature`,v.map(r=>r[0]+' hours → '+ +(r[0]*10).toFixed(2)+' marks').join('; ')+(v.some(r=>r[0]>10||r[0]<0)?'. The line does not know that marks stay between 0 and 100.':''))}
+  ['5','[5]','[[5]]','[[5], [7], [9]]','[[5, 7]]'].forEach(t=>btn(ex,t,()=>{i.value=t;run()},'mono'));f.onsubmit=e=>{e.preventDefault();run()};run()},
+
+line(h){head(h,'Try it: be the fit() function','Move the line until it passes close to all eight students. Then let <code>fit()</code> show its answer. These marks are less neat than the example above, like real ones.');
+  const k={m:4,b:30},best=fit(ALL),err=q=>mean(ALL.map(i=>(M[i]-at(q,H[i]))**2)),p=div(h,'plot'),go=plot(p,w=>scatter(w,k,[],ALL)),big=live(div(h,'big'));
+  const s1=slider(h,'Slope',0,12,.1,4,v=>{k.m=v;up()}),s2=slider(h,'Intercept',0,60,.5,30,v=>{k.b=v;up()}),b=div(h,'bar'),nt=el('p','note');
+  btn(b,'Show the fit() answer',()=>{Object.assign(k,best);s1(best.m);s2(best.b);up()},'main');h.append(nt);
+  function up(){go();const e=err(k);big.textContent='Average squared mistake: '+f2(e);nt.textContent=e<err(best)+1e-6?`fit() found slope ${f2(best.m)} and intercept ${f2(best.b)}. No other line has a lower average squared mistake.`:e<4?'Very close to the best line.':'The vertical lines are the mistakes. Make them shorter.'}up()},
+
+split(h){head(h,'Try it: split 10 students','Change <code>test_size</code> and <code>random_state</code>. The groups are the ones scikit-learn really chooses.');let t=.2,s=42;const b=div(h),c=div(h);
+  slider(b,'test_size',.1,.5,.1,.2,v=>{t=v;up()});slider(b,'random_state',0,100,1,42,v=>{s=v;up()});
+  function up(){const p=[...D.p10[s]].map(Number),k=Math.round(t*10),te=p.slice(0,k),tr=p.slice(k),X=a=>'['+a.map(i=>'['+(i+2)+']').join(', ')+']',Y=a=>'['+a.map(i=>(i+2)*10).join(', ')+']';
+    const ch=el('div','chips');p.forEach((_,i)=>{const q=te.includes(i),d=el('div','chip'+(q?' t':''));d.append(el('b','','ABCDEFGHIJ'[i]),q?'Test':'Train');ch.append(d)});
+    c.replaceChildren(ch,el('p','',`${10-k} students teach the model. ${k===1?'1 student is':k+' students are'} hidden for testing.`),el('div','code',`X_train = ${X(tr)}\ny_train = ${Y(tr)}\nX_test  = ${X(te)}\ny_test  = ${Y(te)}`))}up()},
+
+mae(h){head(h,'Try it: change the predictions','The actual marks stay fixed. Move each prediction and watch the MAE.');const A=[80,60,45],P=[75,65,45],L=div(h);
+  A.forEach((a,i)=>slider(L,`Student ${i+1}, actual ${a}`,0,100,1,P[i],v=>{P[i]=v;up()}));const o=live(div(h));
+  function up(){const m=A.map((a,i)=>Math.abs(a-P[i]));o.replaceChildren(el('div','big','MAE = ('+m.join(' + ')+') / 3 = '+f2(mean(m))),el('p','note','Too high and too low count the same: only the size of the mistake matters.'))}up()},
+
+rs(h){head(h,'Try it: change random_state','Pick any value from 0 to 100. The page uses the same split as scikit-learn, trains a real line, and calculates the MAE.');let cur,hist=[],prev;
+  const b=div(h,'bar'),L=el('label','','random_state = '),i=el('input');Object.assign(i,{type:'number',min:0,max:100,value:42});i.style.width='84px';L.append(i);b.append(L);btn(b,'Run',()=>go(),'main');btn(b,'Run with no random_state',()=>{const p=[...ALL].sort(()=>0);for(let j=7;j>0;j--){const r=Math.floor(Math.random()*(j+1));[p[j],p[r]]=[p[r],p[j]]}show('none',p.slice(0,2))});
+  const b2=div(h,'bar');[10,20,42,100,7].forEach(v=>btn(b2,''+v,()=>{i.value=v;go()}));
+  const big=live(div(h)),pl=div(h,'plot'),dr=plot(pl,w=>scatter(w,cur,cur.test));h.insertAdjacentHTML('beforeend',legend([0,'Training student'],[1,'Test student']));const tb=div(h,'tw');
+  i.onkeydown=e=>{if(e.key==='Enter')go()};
+  function go(){const v=+i.value;if(i.value===''||!Number.isInteger(v)||v<0||v>100)return say(big,'wrong','Choose a whole number from 0 to 100','Scikit-learn accepts larger values too, but this page stores only these.');show(v,[+D.p8[v][0],+D.p8[v][1]])}
+  function show(v,t){const e=exam(t),nm=e.test.map(j=>N[j]).join(' and '),old=hist.find(x=>x.v===v&&v!=='none');cur=e;dr();
+    const same=old?`You ran ${v} before. Same value, same split, same MAE.`:v==='none'?'No fixed value: run it again and the split will usually change.':prev?`The MAE ${f2(e.mae)===f2(prev.mae)?'stayed at':'went from '+f2(prev.mae)+' to'} ${f2(e.mae)}, but the prediction for 6.5 hours is ${f2(e.new)} (before: ${f2(prev.new)}).`:'Now try another value and compare.';
+    big.replaceChildren(el('div','big',`Test students: ${nm}. MAE: ${f2(e.mae)}`),el('p','',`Learned line: marks = ${f2(e.m)} × hours + ${f2(e.b)}. `+same));
+    prev=e;hist.unshift({v,e});hist=hist.slice(0,8);
+    tb.innerHTML='<table><tr><th>Your runs</th><th>Test</th><th>Slope</th><th>Intercept</th><th>MAE</th><th>Marks at 6.5 h</th></tr>'+hist.map(({v,e})=>`<tr><td>${v}</td><td>${e.test.map(j=>N[j]).join(', ')}</td><td>${f2(e.m)}</td><td>${f2(e.b)}</td><td>${f2(e.mae)}</td><td>${f2(e.new)}</td></tr>`).join('')+'</table>'}
+  go()},
+
+all(h){head(h,'Try it: all 28 possible exams','Each dot is one possible pair of test students. Tap or point to a dot to see it.');const R=[];ALL.forEach(a=>ALL.forEach(b=>{if(b>a)R.push(exam([a,b]))}));R.sort((a,b)=>a.mae-b.mae);let sel=0;
+  const cnt=D.p8.map(p=>[+p[0],+p[1]].sort().join());const pl=div(h,'plot'),o=live(div(h)),b=div(h,'bar');
+  const dr=plot(pl,w=>{const x=v=>14+v/3*(w-28),pos=[];let top=0;R.forEach(e=>{let l=0;while(pos.some(q=>q.l===l&&Math.abs(q.x-x(e.mae))<17))l++;pos.push({x:x(e.mae),l});top=Math.max(top,l)});const hh=top*18+66,y=l=>hh-44-l*18;
+    let s=`<svg width="${w}" height="${hh}" role="group" aria-label="MAE of all 28 splits"><path d="M14 ${hh-34}H${w-14}" stroke="var(--line)"/>`;[0,1,2,3].forEach(v=>s+=`<text x="${x(v)}" y="${hh-18}" text-anchor="middle">${v}</text>`);s+=`<text x="${w/2}" y="${hh-2}" text-anchor="middle">MAE (left is lower)</text>`;
+    R.forEach((e,i)=>s+=`<g class="hit" data-k="${i}" tabindex="0" role="button" aria-label="Students ${e.test.map(j=>N[j]).join(' and ')}, MAE ${f2(e.mae)}"><circle cx="${pos[i].x}" cy="${y(pos[i].l)}" r="9" fill="transparent"/>${mark(pos[i].x,y(pos[i].l),i===sel)}</g>`);return s+'</svg>'});
+  function up(i){sel=i;dr();const e=R[i],c=cnt.filter(t=>t===e.test.join()).length;o.replaceChildren(el('div','big',`Test on ${e.test.map(j=>N[j]).join(' and ')}: MAE ${f2(e.mae)}`),el('p','',`Rank ${i+1} of 28. Of the random_state values 0 to 100, ${c===1?'1 gives':c+' give'} this exact pair.`))}
+  const ev=e=>{const g=e.target.closest('.hit');if(g&&+g.dataset.k!==sel){const k=+g.dataset.k;up(k);if(e.type==='focusin')$(`[data-k="${k}"]`,pl).focus()}};pl.addEventListener('mouseover',ev);pl.addEventListener('click',ev);pl.addEventListener('focusin',ev);
+  btn(b,'Luckiest split',()=>up(0));btn(b,'Unluckiest split',()=>up(27));up(0)},
+
+size(h){head(h,'See it: more students, less luck','Each bar runs from the lowest to the highest MAE over 50 <code>random_state</code> values, using artificial students.');const S=[[8,.78,4.13],[80,1.67,3.35],[800,2.08,2.56],[8000,2.30,2.46]],p=div(h,'plot'),o=live(div(h));
+  const dr=plot(p,w=>{const L=58,x=v=>L+v/4.6*(w-L-10);let s=`<svg width="${w}" height="226" role="img" aria-label="Range of MAE for each dataset size">`;[0,1,2,3,4].forEach(v=>s+=`<path d="M${x(v)} 6V184" stroke="var(--line)"/><text x="${x(v)}" y="202" text-anchor="middle">${v}</text>`);s+=`<text x="${(w+L)/2}" y="222" text-anchor="middle">MAE</text>`;
+    S.forEach(([n,a,b],i)=>{const y=28+i*44;s+=`<text class="v" x="${L-12}" y="${y+5}" text-anchor="end">${n}</text><rect x="${x(a)}" y="${y-6}" width="${x(b)-x(a)}" height="12" rx="4" fill="var(--c1)"><title>${n} students: ${a} to ${b}</title></rect><text x="${x(b)+6}" y="${y+5}" ${x(b)+90>w?`text-anchor="end" transform="translate(-6 -14)"`:''}>gap ${f2(b-a)}</text>`});return s+'</svg>'});
+  const b=div(h,'bar');choose(b,S.map(r=>[r[0],r[0]+' students']),v=>{const r=S.find(q=>q[0]===v);o.replaceChildren(el('p','',`With ${v} students, changing random_state moves the MAE between ${f2(r[1])} and ${f2(r[2])}. `+(v===8?'The score is mostly luck.':v===8000?'The choice barely matters.':'The range is getting smaller.')))},8);dr()},
+
+cv(h){head(h,'Try it: step through the folds','Four turns. Each turn hides a different pair, so every student is tested once.');const E=D.folds.map(exam);let n=0;const b=div(h,'bar'),nx=btn(b,'Test the next fold',()=>{n=n===4?0:n+1;up()},'main'),pl=div(h,'plot'),dr=plot(pl,w=>scatter(w,n?E[n-1]:null,n?E[n-1].test:[])),tb=div(h,'tw'),o=live(div(h));
+  function up(){dr();nx.textContent=n===4?'Start again':n?'Test the next fold':'Test the first fold';tb.innerHTML='<table><tr><th>Fold</th><th>Test students</th><th>MAE</th></tr>'+E.map((e,i)=>`<tr${i===n-1?' class="on"':''}><td>${i+1}</td><td>${i<n?e.test.map(j=>N[j]).join(', '):'waiting'}</td><td>${i<n?f2(e.mae):''}</td></tr>`).join('')+'</table>';
+    o.replaceChildren(el('div','big',n===4?'Average MAE: '+f2(mean(E.map(e=>e.mae))):plural(n,'fold')+' of 4 finished'))}up()},
+
+sort(h){head(h,'Try it: which type is it?','Choose the kind of Machine Learning for each problem.');const T=['Regression','Classification','Clustering'],Q=[['Predict the price of a house',0,'A price is a number.'],['Decide if an email is spam',1,'The answer is one of two categories.'],['Group shoppers with similar habits',2,'There are no known answers, only similar customers.'],['Predict tomorrow’s temperature',0,'A temperature is a number.'],['Predict if a customer will leave or stay',1,'Leave and stay are categories.'],['Predict final marks from 0 to 100',0,'Marks are a number.']];
+  Q.forEach(([q,a,w])=>{const d=div(h);d.style.marginTop='18px';d.append(el('b','',q));const b=div(d,'bar'),o=live(div(d));T.forEach((t,i)=>btn(b,t,()=>say(o,i===a?'good':'wrong',i===a?'Correct':'Not this one',i===a?w:'Is the answer a number, a category, or unknown groups?')))})},
+
+impute(h){head(h,'Try it: fill the missing value','Leave a box empty to make it missing. <code>SimpleImputer</code> fills it using the other values.');const b=div(h,'bar'),I=[4,6,'',8].map((v,i)=>{const n=el('input');n.type='number';n.value=v;n.placeholder='empty';n.style.width='92px';n.setAttribute('aria-label','Study hours, student '+(i+1));n.oninput=()=>up();b.append(n);return n}),c=div(h,'bar'),o=live(div(h));let s='mean';
+  function up(){const v=I.map(i=>i.value===''?null:+i.value),k=v.filter(x=>x!==null).sort((a,b)=>a-b);if(!k.length)return say(o,'wrong','Every value is missing','There is nothing to calculate from. Enter at least one number.');const m=s==='mean'?mean(k):(k[(k.length-1)>>1]+k[k.length>>1])/2,r=+m.toFixed(2);
+    o.replaceChildren(el('div','big','Result: '+v.map(x=>x===null?r+' (filled)':x).join(', ')),el('p','note',k.length===4?'Nothing is missing now.':`The ${s} of ${k.join(', ')} is ${r}. Try changing 8 to 80 and compare mean with median.`))}
+  choose(c,[['mean','strategy="mean"','mono'],['median','strategy="median"','mono']],v=>{s=v;up()},'mean')},
+
+proj(h){head(h,'Try it: use the trained project model','These sliders use the real numbers learned by <code>src/train.py</code>.');const F=[['Study hours',2,9,7],['Attendance %',50,90,85],['Previous marks',35,85,75],['Assignments completed',3,10,9],['Sleep hours',5,8,8]],V=F.map(f=>f[3]);F.forEach((f,i)=>slider(h,f[0],f[1],f[2],1,f[3],v=>{V[i]=v;up()}));const o=live(div(h)),d=div(h);
+  d.innerHTML='<p>What one extra unit does, according to this model:</p><div class="tw"><table><tr><th>Feature</th><th>Change in marks</th></tr>'+F.map((f,i)=>`<tr><td>${f[0]}</td><td>${D.coef[i]>0?'+':'−'}${f2(Math.abs(D.coef[i]))}</td></tr>`).join('')+'</table></div>';
+  say(div(h),'wrong','Look closely: more attendance lowers the marks?','That is not a real rule. In this tiny dataset all five features rise together, and the model saw only 6 students, so it cannot tell their effects apart. A low MAE does not prove that a model learned something sensible.');
+  function up(){const p=D.b0+V.reduce((s,v,i)=>s+v*D.coef[i],0);o.replaceChildren(el('div','big','Predicted final marks: '+f2(p)))}up()},
+
+save(h){head(h,'Try it: what survives a restart?','Follow the model as it moves between memory and a file. Try restarting without saving.');let mem=0,file=0;const b=div(h,'bar'),x=div(h,'boxes'),A=div(x,'box'),B=div(x,'box'),o=live(div(h));
+  const acts=[['fit()',()=>{mem=1;return['good','Model trained','It exists only in memory. Save it before the program ends.']}],['Save',()=>mem?(file=1,['good','Saved to student_model.pkl','The file keeps the learned slope and intercept.']):['wrong','Nothing to save','Call fit() or load a model first.']],['Restart program',()=>{mem=0;return['','Memory is empty',file?'The file is still there. Load it.':'The model is lost. You must train again.']}],['Load',()=>file?(mem=1,['good','Model loaded','No training was needed.']):['wrong','FileNotFoundError','No saved file exists yet.']],['predict([[7]])',()=>mem?['good','Predicted marks: 70','10 × 7 + 0 = 70']:['wrong','NameError: name \'model\' is not defined','The program has no model in memory. Load it or train it.']]];
+  const up=()=>{[[A,mem,'Memory'],[B,file,'Disk']].forEach(([e,f,t])=>{e.className='box'+(f?' full':'');e.replaceChildren(el('b','',t),f?(t==='Disk'?'student_model.pkl':'trained model'):'empty')})};acts.forEach(([t,f])=>btn(b,t,()=>{const r=f();up();say(o,...r)}));up()},
+
+ver(h){head(h,'Try it: switch and roll back','Choose which version is <code>current_model</code>, then compare both.');const K={v1:{m:7.3,b:24.2},v2:fit(ALL)};let c='v2',hr=7;const b=div(h,'bar');const s=div(h),o=live(div(h));
+  function up(){o.replaceChildren(el('div','big',`current_model (${c}) predicts ${f2(at(K[c],hr))} for ${plural(hr,'hour')}`),el('p','',`v1 says ${f2(at(K.v1,hr))} and v2 says ${f2(at(K.v2,hr))}.`),el('p','note','v1 learned only from students A to E (2 to 6 hours). v2 learned from all eight. Move the slider to 9: that is outside what v1 has seen.'))}
+  choose(b,[['v1','Use v1 (roll back)'],['v2','Use v2']],v=>{c=v;up()},'v2');slider(s,'Study hours',2,9,1,7,v=>{hr=v;up()})},
+
+api(h){head(h,'Try it: send a request','Edit the JSON body and send it. This box imitates <code>src/app.py</code>, so it works without starting Flask.');const ex=div(h,'bar'),l=el('label','','POST /predict'),t=el('textarea');t.rows=2;t.style.width='100%';t.spellcheck=false;t.value='{"study_hours": 7}';l.append(t);h.append(l);const b=div(h,'bar'),o=live(div(h)),k=fit(ALL);
+  function go(){let d=null;try{d=JSON.parse(t.value)}catch(e){}const x=d&&typeof d==='object'&&!Array.isArray(d)?d.study_hours:undefined;let c=200,r,w;
+    if(typeof x!=='number'){c=400;r={error:'study_hours must be a number'};w='Flask checked the input and stopped. The model was never called.'}else if(x<0||x>12){c=400;r={error:'study_hours must be between 0 and 12'};w='The number is outside the allowed range, so the model was never called.'}
+    else{r={predicted_marks:+Math.max(0,Math.min(100,at(k,x))).toFixed(2),study_hours:x};w='Flask read the number, called model.predict([['+x+']]), and returned the result as JSON.'}
+    say(o,c===200?'good':'wrong','Status '+c+(c===200?' OK':' Bad Request'),w);o.firstChild.append(el('div','code',JSON.stringify(r)))}
+  ['{"study_hours": 7}','{"study_hours": 20}','{"study_hours": "seven"}','{}'].forEach(s=>btn(ex,s,()=>{t.value=s;go()},'mono'));btn(b,'Send request',go,'main');go()},
+
+find(h){head(h,'Find your error','Type a few words from your error message.');const tb=$('table',h.parentElement),rows=$$('tbody tr',tb),i=el('input');i.style.width='100%';i.placeholder='For example: 2D array';i.setAttribute('aria-label','Search the errors');const o=live(el('p','note'));h.append(i,o);h.parentElement.insertBefore(h,tb.parentElement);
+  i.oninput=()=>{const q=i.value.trim().toLowerCase();let n=0;rows.forEach(r=>{const y=r.textContent.toLowerCase().includes(q);r.hidden=!y;n+=y});o.textContent=n?plural(n,'match').replace('matchs','matches'):'No match. Try one word, such as shape, module or fitted.'};o.textContent=rows.length+' errors listed below.'},
+
+final(h){head(h,'Final test','Ten questions from the whole course. Your first answer counts.');const o=div(h);let i,s;
+  function start(){i=0;s=0;ask()}
+  function ask(){if(i===FINAL.length){o.replaceChildren(el('div','big',`You scored ${s} out of 10`),el('p','',s>8?'Excellent. You are ready for pipelines and decision trees.':s>5?'Good work. Read again the parts you missed.':'Go through Parts 4 to 7 once more, then try again.'));btn(div(o,'bar'),'Try again',start,'main');return}
+    const q=FINAL[i];question(o,`${i+1} of 10. ${q[0]}`,q,ok=>{if(ok)s++;const b=btn(div(o,'bar'),i===9?'See your score':'Next question',()=>{i++;ask()},'main');b.focus()},true)}start()}
+};
+
+/* Questions: [question, options, correct index, why] */
+const Q={1:['What does the computer learn in Machine Learning?',['Rules you typed by hand','A pattern from examples','The names of the students'],1,'You give examples with answers. The model finds the pattern.'],
+2:['Why use a virtual environment?',['To make Python faster','To keep each project’s libraries separate','To hide your code'],1,'Two projects can then use different versions of the same library.'],
+3:['You predict marks from age and study hours. What is the target?',['Age','Study hours','Marks'],2,'The target is what you want to predict.'],
+4:['What is the shape of [[3, 60], [5, 70]]?',['(4, 1)','(2, 2)','(1, 4)'],1,'Two inner lists mean 2 students. Two numbers in each mean 2 features.'],
+5:['Which data goes into fit()?',['X_train and y_train','X_test and y_test','X_train and X_test'],0,'The model learns from training inputs and training answers only.'],
+6:['Actual marks are 50 and 70. Predictions are 54 and 68. What is the MAE?',['2','3','6'],1,'The mistakes are 4 and 2. Their average is 3.'],
+7:['State 20 gives a lower MAE than state 42. What does this tell you?',['State 20 makes a better model','State 20 gave an easier test','42 is a bad number'],1,'The value only chooses the split. It does not improve the model.'],
+8:['Logistic Regression is used for…',['Classification','Regression','Clustering'],0,'The name is confusing, but it predicts categories.'],
+9:['When should you calculate the average used to fill missing values?',['Before splitting, on all data','After splitting, on training data only','On test data only'],1,'Using test data would leak information into training.'],
+10:['Why should you not trust the project’s MAE of 0.83 too much?',['It was tested on only 2 students','MAE cannot be below 1','The CSV has headers'],0,'With such a small test, luck has a large effect.'],
+11:['Which mode reads a pickle file?',['"wb"','"rb"','"r"'],1,'r means read and b means binary.'],
+12:['The new model gives too many false alerts. What does versioning let you do?',['Roll back to the old model','Skip testing','Delete the data'],0,'The old version was kept, so you can return to it.'],
+13:['Why does app.py load the model once, at startup?',['Flask allows only one file','So it does not reload for every request','To train it again'],1,'Loading once keeps each prediction fast.'],
+14:['Your app works on your laptop but fails on another computer because libraries are missing. What helps?',['Docker','A new random_state','A bigger test_size'],0,'Docker packs the app together with its libraries.'],
+15:['You see “Expected 2D array, got 1D array instead”. What is the fix?',['predict([[5]])','predict(5)','predict([5])'],0,'predict() needs a table: rows and columns.']};
+const FINAL=[['In X, what does one row represent?',['One example','One feature','One model'],0,'For us, one row is one student.'],
+['What does predict() need?',['A 2D table with the training features','A 1D list of answers','The training file'],0,'Use the same features, in the same order.'],
+['With 10 students and test_size=0.3, how many train the model?',['3','7','10'],1,'3 are kept for testing and 7 train the model.'],
+['You run the same code twice with random_state=7. The split is…',['The same','Different','Always better'],0,'The same value gives the same shuffle.'],
+['What usually happens to the effect of random_state when you have much more data?',['It grows','It shrinks','It stays the same'],1,'With a large test set, one lucky or unlucky student matters less.'],
+['Which gives a more reliable score?',['The luckiest single split','Cross-validation','No test data'],1,'It averages several tests, and every row is tested once.'],
+['Predicting “spam” or “not spam” is…',['Regression','Classification','Clustering'],1,'The answer is a category.'],
+['What is saved inside a trained linear regression model?',['The learned slope and intercept','All the students’ names','A screenshot of the chart'],0,'These learned numbers are enough to predict.'],
+['You receive a .pkl file from an unknown website. You should…',['Load it to look inside','Not load it','Rename it to .txt and load it'],1,'Loading a pickle file can run harmful code.'],
+['What does the Flask API return?',['A prediction as JSON','The training data','A new model'],0,'Other programs can read JSON easily.']];
+
+function question(o,title,[,opts,a,why],done,once){o.replaceChildren(el('p','',title));const b=div(o,'bar'),f=live(div(o));opts.forEach((t,i)=>btn(b,t,()=>{const ok=i===a;say(f,ok?'good':'wrong',ok?'Correct':once?'Not quite. The answer is: '+opts[a]:'Not quite. Try again.',ok||once?why:'');if(ok||once){$$('button',b).forEach(x=>x.disabled=true);if(done)done(ok)}}))}
+
+/* Pages, menu and progress */
+const parts=$$('.part'),links=$$('#links a');let done=new Set(store.get('done',[]));
+function progress(){links.forEach((a,i)=>a.classList.toggle('done',done.has(i)));$('#ptext').textContent=`${done.size} of 17 parts finished`;$('#pbar').value=done.size;
+  parts.forEach((p,i)=>{const b=$('.fin',p);if(b)b.textContent=done.has(i)?(i<17?'Next part':'Course finished ✓'):i<17?'Finish and go to next part':'Finish the course'})}
+function show(){const id=decodeURIComponent(location.hash.slice(1)),t=id&&document.getElementById(id),p=t?t.closest('.part')||parts[0]:parts[0];parts.forEach((x,i)=>{x.classList.toggle('show',x===p);if(x===p)links[i].setAttribute('aria-current','page');else links[i].removeAttribute('aria-current')});
+  $('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false);if(t&&t!==p)t.scrollIntoView();else{scrollTo(0,0);if(id)$('h1',p).focus({preventScroll:true})}}
+$$('[data-w]').forEach(h=>W[h.dataset.w](h));
+parts.forEach((p,i)=>{if(Q[i]){const q=$('.quiz',p);q.append(el('h3','','Quick check'));question(div(q),Q[i][0],Q[i])}
+  const f=$('.foot',p);if(i)btn(f,'Previous part',()=>location.hash=parts[i-1].id);else btn(f,'Start Part 1',()=>location.hash=parts[1].id,'main');
+  if(i)btn(f,'',()=>{done.add(i);store.set('done',[...done]);progress();if(i<17)location.hash=parts[i+1].id},'main fin')});
+const tasks=new Set(store.get('tasks',[]));$$('.part[data-n="16"]>ol>li').forEach((li,i)=>{const l=el('label','task'),c=el('input'),s=el('span');c.type='checkbox';c.checked=tasks.has(i);s.append(...li.childNodes);l.append(c,s);li.append(l);c.onchange=()=>{c.checked?tasks.add(i):tasks.delete(i);store.set('tasks',[...tasks])}});
+$$('.copy').forEach(b=>b.onclick=async()=>{const pre=b.nextElementSibling;let ok=true;try{await navigator.clipboard.writeText(pre.textContent)}catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(x){ok=false}}b.textContent=ok?'Copied':'Selected: press Ctrl+C';setTimeout(()=>b.textContent='Copy',1800)});
+$('#menu').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)};
+addEventListener('hashchange',show);progress();show();
+
+</script>
+</body>
+</html>
