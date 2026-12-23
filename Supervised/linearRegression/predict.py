@@ -40,4 +40,4 @@ while True:
     # STEP 4: Guess the price
     house = pd.DataFrame({"area_sqft": [area]})   # a tiny table with one house
     price = model.predict(house)[0]
-    print(f">>> My guess: {price:.2f} lakhs (Rs {price * 100000:,.0f})")
+    print(f">>> My guess:  (Rs {price * 100000:,.0f})")
