@@ -1,58 +1,51 @@
-# Linear Regression: MAE and R² Teaching Practical
+# MAE and R²: Gradually Improve a Linear Regression Model
 
-A beginner-friendly, hands-on Python project to teach **Mean Absolute Error (MAE)** and **R² Score (Coefficient of Determination)** using Linear Regression, a CSV dataset, interactive user input, and Matplotlib graphs.
+A practical, beginner-friendly teaching project with **exactly two files**:
+
+- `mae_r2_demo.py` — the Python program
+- `README.md` — the complete teaching guide
+
+The demo uses Linear Regression and lets students improve predictions step by step. After every improvement, it recalculates **MAE** and **R²**, so students can see:
+
+- MAE moving down towards **0**
+- R² moving up towards **1**
+
+The program also includes a perfect-prediction demonstration so students can see exactly why MAE = 0 and R² = 1 represent a perfect fit on the evaluated examples.
+
+---
 
 ## 1. Learning objectives
 
-By completing this practical, students will be able to:
+By the end of this practical, students should be able to:
 
-1. Understand how Linear Regression learns a relationship between an input feature and a target.
-2. Load a CSV file using pandas.
-3. Train a `LinearRegression` model using scikit-learn.
-4. Predict a value from user-provided input.
-5. Calculate and interpret MAE.
-6. Calculate and interpret R².
-7. Read a scatter plot, regression line, and residual-error graph.
-8. Understand why MAE and R² measure different aspects of model performance.
+1. Explain actual values and predicted values.
+2. Calculate an error for each prediction.
+3. Calculate absolute error.
+4. Calculate MAE manually and with scikit-learn.
+5. Calculate R² manually and with scikit-learn.
+6. Explain why MAE = 0 is ideal.
+7. Explain why R² = 1 is ideal.
+8. Observe how improving predictions changes MAE and R².
+9. Understand that MAE and R² measure different things.
 
 ## 2. Project structure
 
 ```text
-Linear_Regression_MAE_R2_Demo/
-├── data/
-│   └── student_scores.csv
-├── train.py
-├── requirements.txt
+MAE_R2_Gradual_Improvement_Demo/
+├── mae_r2_demo.py
 └── README.md
 ```
 
-## 3. What is the dataset?
+## 3. Install the required libraries
 
-The CSV contains example student study hours and exam scores.
+Open a terminal in this project folder.
 
-| Feature | Meaning |
-|---|---|
-| `study_hours` | Number of hours studied |
-| `exam_score` | Exam score out of 100; this is the target |
-
-The values are illustrative teaching data, not a real student record. The model learns a simple relationship between study hours and exam score.
-
-## 4. Install Python libraries
-
-Open a terminal in the project folder.
-
-### Windows
+### Windows PowerShell
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-If PowerShell blocks activation, use:
-
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+python -m pip install numpy pandas scikit-learn
 ```
 
 ### Linux / Ubuntu
@@ -60,247 +53,322 @@ If PowerShell blocks activation, use:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install numpy pandas scikit-learn
 ```
 
-## 5. Run the practical
+Run the practical:
 
 ```bash
-python train.py
+python mae_r2_demo.py
 ```
 
-The script will:
+## 4. First understand the two columns
 
-1. Read `data/student_scores.csv`.
-2. Display the dataset.
-3. Split the data into training and test sets.
-4. Train a Linear Regression model using the training data.
-5. Predict the test-set scores.
-6. Calculate MAE and R² using the test-set predictions.
-7. Display the regression graph and residual graph.
-8. Ask you to enter study hours and predict an exam score.
+The program uses a small set of actual exam scores.
 
-## 6. Understand the train/test split
+| Student | Actual score | Predicted score |
+|---|---:|---:|
+| A | 50 | 40 |
+| B | 60 | 52 |
+| C | 70 | 62 |
+| D | 80 | 75 |
+| E | 90 | 82 |
 
-We do not evaluate a model only on the same rows used to train it. The script reserves part of the dataset for testing.
+**Actual score** is the known answer.
 
-- **Training data:** examples the model uses to learn.
-- **Testing data:** unseen examples used to estimate how well the model performs.
+**Predicted score** is what our model estimates.
 
-`test_size=0.25` means 25% of the rows are used for testing and 75% for training. `random_state=42` makes the split repeatable.
+The model is not perfect at the beginning. The practical lets you improve the predicted values and measure the change.
 
-## 7. What is MAE?
+## 5. What is an error?
 
-**MAE = Mean Absolute Error.**
-
-MAE tells us the average size of the prediction error, ignoring whether the prediction was too high or too low.
+For every row:
 
 $$
-\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n}\left|y_i-\hat{y}_i\right|
+\\mathrm{Error} = \\mathrm{Actual} - \\mathrm{Predicted}
 $$
-
-Where:
-
-- \(n\) = number of evaluated examples
-- \(y_i\) = actual target value for example \(i\)
-- \(\hat{y}_i\) = predicted target value for example \(i\)
-- \(\left|y_i-\hat{y}_i\right|\) = absolute prediction error for example \(i\)
-
-### Example
-
-Suppose actual scores are:
-
-```text
-Actual:    60, 70, 80
-Predicted: 58, 74, 77
-```
-
-Absolute errors:
-
-```text
-|60 - 58| = 2
-|70 - 74| = 4
-|80 - 77| = 3
-```
-
-Therefore:
-
-$$
-\mathrm{MAE} = \frac{2+4+3}{3} = \frac{9}{3} = 3
-$$
-
-**Interpretation:** the predictions are off by 3 score points on average.
-
-### Important points about MAE
-
-- MAE is always zero or positive.
-- MAE = 0 means predictions are exactly correct for the evaluated rows.
-- Lower MAE is generally better when comparing models on the same target and test data.
-- MAE uses the same unit as the target. Here, it is measured in exam-score points.
-- MAE does not tell us whether errors are mostly above or below actual values.
-
-## 8. What is R²?
-
-**R² = R-squared = Coefficient of Determination.**
-
-R² compares the model's squared prediction errors with the variation in the actual target values. On the evaluated dataset, its reference baseline predicts the mean of the actual target values in that dataset.
-
-$$
-R^2 = 1 - \frac{\mathrm{SS}_{\mathrm{res}}}{\mathrm{SS}_{\mathrm{tot}}}
-$$
-
-where
-
-$$
-\mathrm{SS}_{\mathrm{res}} = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
-$$
-
-and
-
-$$
-\mathrm{SS}_{\mathrm{tot}} = \sum_{i=1}^{n}(y_i-\bar{y})^2
-$$
-
-Therefore, the expanded formula is
-
-$$
-R^2 = 1 -
-\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
-{\sum_{i=1}^{n}(y_i-\bar{y})^2}
-$$
-
-Where:
-
-- \(y_i\) = actual target value for example \(i\)
-- \(\hat{y}_i\) = predicted target value for example \(i\)
-- \(\bar{y}\) = mean of the actual target values in the evaluated dataset
-- \(\mathrm{SS}_{\mathrm{res}}\) = residual sum of squares (the model's squared errors)
-- \(\mathrm{SS}_{\mathrm{tot}}\) = total sum of squares (variation around the actual target mean)
-
-### How to interpret R²
-
-| R² value | General interpretation |
-|---:|---|
-| 1.0 | Perfect predictions on the evaluated data |
-| 0.8 | The model reduces squared error by 80% compared with predicting the test-set mean |
-| 0.0 | Same squared error as predicting the test-set mean |
-| Below 0 | Higher squared error than predicting the test-set mean |
-
-R² is **not the percentage of predictions that are correct**. It can be negative on test data, and it does not prove that one variable causes another.
-
-## 9. MAE vs R²
-
-| MAE | R² |
-|---|---|
-| Measures average absolute prediction error | Measures performance relative to a mean baseline |
-| Same unit as the target | Unitless |
-| Lower is generally better | Higher is generally better |
-| Easy to explain as average error | Useful for understanding explained variation |
-| Does not square large errors | Uses squared errors |
-
-**Teaching example:** A model can have a low MAE but a modest R² if the target values have very little variation. Always interpret metrics with the target scale and dataset context.
-
-## 10. Understand the graphs
-
-The script creates two Matplotlib figures.
-
-### Graph 1: Actual data and regression line
-
-- Dots show the observed dataset.
-- The line shows the fitted Linear Regression relationship.
-- The line represents the model's predicted score for each study-hours value.
-
-### Graph 2: Residual errors
-
-A residual is:
-
-\[
-Residual = Actual - Predicted
-\]
-
-- A residual above zero means the model predicted too low.
-- A residual below zero means the model predicted too high.
-- A residual near zero means the prediction was close.
-- A visible pattern in residuals can indicate that a straight-line model is missing some structure.
-
-The residual graph includes a horizontal zero line. It plots test-set residuals against predicted scores.
-
-## 11. Try user-input predictions
-
-After the metrics and graphs, the program asks:
-
-```text
-Enter study hours to predict an exam score:
-```
 
 Example:
 
 ```text
-Enter study hours to predict an exam score: 6.5
+Actual score    = 50
+Predicted score = 40
+
+Error = 50 - 40
+Error = 10
 ```
 
-The program uses the trained model's `predict()` method to estimate the score. The result is a model estimate, not a guaranteed exam result. The script warns if the entered value is outside the dataset's observed study-hours range because that is extrapolation.
+The model predicted 10 points too low.
 
-## 12. Important code concepts
-
-| Code | Purpose |
-|---|---|
-| `pd.read_csv()` | Loads CSV data |
-| `train_test_split()` | Creates training and testing subsets |
-| `LinearRegression()` | Creates the regression model |
-| `model.fit(X_train, y_train)` | Learns from training data |
-| `model.predict(X_test)` | Predicts test-set values |
-| `mean_absolute_error()` | Calculates MAE |
-| `r2_score()` | Calculates R² |
-| `model.coef_` | Displays the learned slope |
-| `model.intercept_` | Displays the learned intercept |
-| `plt.scatter()` | Draws observed points |
-| `plt.plot()` | Draws the regression line |
-
-## 13. Classroom exercises
-
-1. Run the program without changing anything. Record MAE and R².
-2. Predict the exam score for 2, 5, and 8 study hours.
-3. Add a few rows to the CSV and rerun the model. Do the metrics change?
-4. Change `test_size=0.25` to `test_size=0.30`. Compare the metrics.
-5. Change `random_state=42` to another number. Why can the test metrics change?
-6. Compare a prediction inside the observed range with one outside it.
-7. Explain why MAE is in score points but R² has no unit.
-
-## 14. Instructor talking points
-
-- The model learns a line; it does not memorize a rule that guarantees an outcome.
-- MAE answers: **“On average, how far are our predictions from the actual values?”**
-- R² answers: **“How much does this model improve over using the mean as a baseline, relative to the variation in the target?”**
-- Evaluate both metrics on data not used for fitting.
-- A high R² does not prove causation, fairness, or reliable performance on every future dataset.
-- Metrics can vary with the train/test split, dataset size, outliers, and the target's variation.
-
-## 15. Troubleshooting
-
-### `ModuleNotFoundError: No module named 'sklearn'`
-
-```bash
-python -m pip install scikit-learn
-```
-
-### `ModuleNotFoundError: No module named 'matplotlib'`
-
-```bash
-python -m pip install matplotlib
-```
-
-### CSV file not found
-
-Run `python train.py` from the project folder, and confirm that this file exists:
+If the prediction is too high:
 
 ```text
-data/student_scores.csv
+Actual score    = 60
+Predicted score = 65
+
+Error = 60 - 65
+Error = -5
 ```
 
-### Graph window does not appear
+The negative sign tells us the prediction was 5 points too high.
 
-Make sure Matplotlib installed correctly. In notebook or remote server environments, a graphical display may not be available. Run the practical in a local desktop Python environment or configure a supported plotting backend.
+## 6. What is absolute error?
+
+For MAE, we remove the negative sign. This is called the absolute value.
+
+$$
+\\mathrm{Absolute\\ Error} = |\\mathrm{Actual} - \\mathrm{Predicted}|
+$$
+
+Examples:
+
+```text
+|50 - 40| = 10
+|60 - 65| = 5
+```
+
+Absolute errors are never negative.
+
+## 7. How to calculate MAE manually
+
+**MAE means Mean Absolute Error.**
+
+It is the average of all absolute prediction errors.
+
+$$
+\\boxed{\\mathrm{MAE} =
+\\frac{1}{n}\\sum_{i=1}^{n}|y_i-\\hat{y}_i|}
+$$
+
+Where:
+
+- \(n\) = number of examples
+- \(y_i\) = actual value for row \(i\)
+- \(\hat{y}_i\) = predicted value for row \(i\)
+- \(|y_i-\hat{y}_i|\) = absolute error for row \(i\)
+
+### Worked example
+
+| Student | Actual | Predicted | Absolute error |
+|---|---:|---:|---:|
+| A | 50 | 40 | 10 |
+| B | 60 | 52 | 8 |
+| C | 70 | 62 | 8 |
+| D | 80 | 75 | 5 |
+| E | 90 | 82 | 8 |
+| **Total** | | | **39** |
+
+There are 5 examples.
+
+$$
+\\mathrm{MAE} = \\frac{10+8+8+5+8}{5}
+$$
+
+$$
+\\mathrm{MAE} = \\frac{39}{5} = 7.8
+$$
+
+**Interpretation:** the predictions are 7.8 score points away from the actual scores on average.
+
+### Why is MAE = 0 the best?
+
+Imagine the model predicts every score exactly:
+
+| Actual | Predicted | Absolute error |
+|---:|---:|---:|
+| 50 | 50 | 0 |
+| 60 | 60 | 0 |
+| 70 | 70 | 0 |
+| 80 | 80 | 0 |
+| 90 | 90 | 0 |
+
+$$
+\\mathrm{MAE} = \\frac{0+0+0+0+0}{5}=0
+$$
+
+There is no prediction error. Therefore, **MAE = 0 is perfect**.
+
+- MAE cannot be negative.
+- Lower MAE is better when comparing the same target and evaluation data.
+- MAE is in the same unit as the target. Here, it is exam-score points.
+
+## 8. How to calculate R² manually
+
+**R² is called R-squared or the coefficient of determination.**
+
+It compares the model's squared prediction errors with the variation in the actual values around their mean.
+
+$$
+\\boxed{R^2 = 1 - \\frac{SS_{res}}{SS_{tot}}}
+$$
+
+Residual sum of squares:
+
+$$
+SS_{res} = \\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2
+$$
+
+Total sum of squares:
+
+$$
+SS_{tot} = \\sum_{i=1}^{n}(y_i-\\bar{y})^2
+$$
+
+Where:
+
+- \(y_i\) = actual value
+- \(\hat{y}_i\) = predicted value
+- \(\bar{y}\) = mean of the actual values
+- \(SS_{res}\) = sum of squared prediction errors
+- \(SS_{tot}\) = total variation of actual values around their mean
+
+### R² calculation using the first example
+
+Actual values:
+
+```text
+50, 60, 70, 80, 90
+```
+
+Step 1: Calculate the actual mean.
+
+$$
+\\bar{y} = \\frac{50+60+70+80+90}{5}=70
+$$
+
+Step 2: Calculate the residual sum of squares using the initial predictions.
+
+| Actual | Predicted | Actual - Predicted | Squared error |
+|---:|---:|---:|---:|
+| 50 | 40 | 10 | 100 |
+| 60 | 52 | 8 | 64 |
+| 70 | 62 | 8 | 64 |
+| 80 | 75 | 5 | 25 |
+| 90 | 82 | 8 | 64 |
+| | | | **317** |
+
+Therefore:
+
+$$
+SS_{res}=100+64+64+25+64=317
+$$
+
+Step 3: Calculate total sum of squares.
+
+| Actual | Mean | Actual - Mean | Squared difference |
+|---:|---:|---:|---:|
+| 50 | 70 | -20 | 400 |
+| 60 | 70 | -10 | 100 |
+| 70 | 70 | 0 | 0 |
+| 80 | 70 | 10 | 100 |
+| 90 | 70 | 20 | 400 |
+| | | | **1000** |
+
+Therefore:
+
+$$
+SS_{tot}=400+100+0+100+400=1000
+$$
+
+Step 4: Calculate R².
+
+$$
+R^2=1-\\frac{317}{1000}
+$$
+
+$$
+R^2=1-0.317=0.683
+$$
+
+**Interpretation:** this prediction set has an R² of 0.683. Its squared error is 31.7% lower than the error from predicting the actual mean for every row.
+
+### Why is R² = 1 the best?
+
+If every prediction is exactly equal to its actual value:
+
+$$
+SS_{res}=0
+$$
+
+Then:
+
+$$
+R^2=1-\\frac{0}{SS_{tot}}=1
+$$
+
+Therefore, **R² = 1 is a perfect fit** when the actual values have nonzero variation.
+
+Important:
+
+- R² = 1 means perfect predictions on the evaluated data.
+- R² = 0 means the model has the same squared error as predicting the actual mean.
+- R² below 0 means the model has more squared error than predicting the actual mean.
+- R² is not the percentage of predictions that are correct.
+- R² has no unit.
+
+## 9. Why do we need both MAE and R²?
+
+| Metric | What it tells us | Ideal value |
+|---|---|---:|
+| MAE | Average size of prediction errors | 0 |
+| R² | Performance relative to the mean baseline | 1 |
+
+MAE tells us the average error in score points.
+
+R² tells us how much the model's squared error improves on the mean baseline.
+
+Use both metrics together. A good model generally has a low MAE and a high R², but interpret them in the context of the target and evaluation dataset.
+
+## 10. The gradual improvement demo
+
+When you run the Python file, the program starts with intentionally imperfect predictions.
+
+It then shows:
+
+1. **Round 0 — Initial predictions:** calculate the starting MAE and R².
+2. **Round 1 — Improve predictions:** the program suggests moving each prediction closer to its actual value. You can accept the suggested values or enter your own.
+3. **Round 2 — Improve again:** calculate the metrics again.
+4. **Round 3 — Improve again:** calculate the metrics again.
+5. **Perfect prediction:** the program demonstrates exact predictions and displays MAE = 0 and R² = 1.
+
+After each round, compare the metric values. As the predictions get closer to actual values, MAE should decrease and R² should generally increase.
+
+### Important teaching clarification
+
+The improvement rounds are a **controlled metric demonstration**. They edit the prediction values to teach how evaluation metrics react. They are not additional training of a real model.
+
+The program also trains a real `LinearRegression` model and displays its predictions and metrics separately. A real model should be improved by changing its features, data quality, model design, or training process—not by secretly replacing test predictions with their known answers.
+
+The perfect-prediction round is an illustration of the mathematical best case, not a claim that a real model will achieve perfect results on unseen data.
+
+## 11. Classroom exercises
+
+1. Calculate the first student's absolute error by hand.
+2. Calculate the initial MAE without Python.
+3. Calculate the mean of the actual scores.
+4. Calculate \(SS_{res}\) and \(SS_{tot}\).
+5. Calculate the initial R² manually.
+6. Run the program and compare your manual calculations with Python.
+7. In the improvement rounds, enter predictions that are closer to the actual values.
+8. Observe whether MAE decreases and R² increases.
+9. Explain why exact predictions give MAE = 0 and R² = 1.
+10. Explain why a perfect score in this demonstration does not prove that a real model will generalize perfectly.
+
+## 12. Key instructor summary
+
+Ask students these questions:
+
+- **MAE = 0:** What does this mean? Every prediction is exactly equal to its actual value.
+- **R² = 1:** What does this mean? The model has zero residual sum of squares and perfectly matches the actual values on this evaluation set.
+- **Which metric should be lower?** MAE.
+- **Which metric should be higher?** R².
+- **Can R² be negative?** Yes.
+- **Can MAE be negative?** No.
+- **Does R² = 0.8 mean 80% of predictions are correct?** No.
+
+The key lesson:
+
+> MAE measures the average size of the errors. R² measures the model's squared-error performance relative to the mean baseline. Perfect predictions produce MAE = 0 and R² = 1 when the actual target values have variation.
 
 ---
-**End of practical.** Teach the intuition first, then the formulas, and finally connect each metric to the output printed by the Python program.
+**End of practical.**
