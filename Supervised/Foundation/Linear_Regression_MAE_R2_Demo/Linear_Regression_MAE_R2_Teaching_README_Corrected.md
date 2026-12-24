@@ -31,21 +31,21 @@ Linear Regression learns a straight-line relationship between X and Y.
 The equation of a straight line is:
 
 $$
-\\hat{Y} = mX + c
+\hat{Y} = mX + c
 $$
 
 Where:
 
--   \\(X\\) = input value (study hours)
--   \\(\\hat{Y}\\) = predicted value (exam score)
--   \\(m\\) = slope
--   \\(c\\) = intercept
+-   \(X\) = input value (study hours)
+-   \(\hat{Y}\) = predicted value (exam score)
+-   \(m\) = slope
+-   \(c\) = intercept
 
 For this example, the points follow an exact straight line, so the
 learned equation is:
 
 $$
-\\hat{Y} = 10X + 30
+\hat{Y} = 10X + 30
 $$
 
 This means every extra study hour increases the predicted score by 10
@@ -54,7 +54,7 @@ points, and the line predicts 30 points at zero study hours.
 ### Predict a score for 6 study hours
 
 $$
-\\hat{Y} = 10(6)+30 = 90
+\hat{Y} = 10(6)+30 = 90
 $$
 
 The predicted score is **90**.
@@ -65,13 +65,13 @@ For this perfectly straight-line example, we can calculate the slope
 using two points:
 
 $$
-m = \\frac{Y_2-Y_1}{X_2-X_1}
+m = \frac{Y_2-Y_1}{X_2-X_1}
 $$
 
 Using the first and last rows:
 
 $$
-m = \\frac{80-40}{5-1}=\\frac{40}{4}=10
+m = \frac{80-40}{5-1}=\frac{40}{4}=10
 $$
 
 Now calculate the intercept using the first row:
@@ -91,7 +91,7 @@ $$
 Therefore:
 
 $$
-\\boxed{\\hat{Y}=10X+30}
+\boxed{\hat{Y}=10X+30}
 $$
 
 **Important:** This two-point calculation works because every row in
@@ -101,7 +101,7 @@ Squares (OLS)** to find the line that minimizes the sum of squared
 residuals across the training examples:
 
 $$
-SSE = \\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2
+SSE = \\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
 $$
 
 ------------------------------------------------------------------------
@@ -136,16 +136,16 @@ whether a prediction is too high or too low.
 ### Formula
 
 $$
-\\boxed{\\mathrm{MAE} =
-\\frac{1}{n}\\sum_{i=1}^{n}|y_i-\\hat{y}_i|}
+\boxed{\\mathrm{MAE} =
+\frac{1}{n}\\sum_{i=1}^{n}|y_i-\hat{y}_i|}
 $$
 
 Where:
 
--   \\(n\\) = number of examples
--   \\(y_i\\) = actual value for row \\(i\\)
--   \\(\\hat{y}\_i\\) = predicted value for row \\(i\\)
--   \\(\|y_i-\\hat{y}\_i\|\\) = absolute error for row \\(i\\)
+-   \(n\) = number of examples
+-   \(y_i\) = actual value for row \(i\)
+-   \(\hat{y}_i\) = predicted value for row \(i\)
+-   \(\|y_i-\hat{y}_i\|\) = absolute error for row \(i\)
 
 ### Step 1: Calculate the error
 
@@ -191,11 +191,11 @@ $$
 There are five examples:
 
 $$
-\\mathrm{MAE}=\\frac{2+3+5+2+4}{5}
+\\mathrm{MAE}=\frac{2+3+5+2+4}{5}
 $$
 
 $$
-\\mathrm{MAE}=\\frac{16}{5}=3.2
+\\mathrm{MAE}=\frac{16}{5}=3.2
 $$
 
 **Interpretation:** predictions are 3.2 exam-score points away from the
@@ -214,7 +214,7 @@ If every prediction is exact:
         80          80                0
 
 $$
-\\mathrm{MAE}=\\frac{0+0+0+0+0}{5}=0
+\\mathrm{MAE}=\frac{0+0+0+0+0}{5}=0
 $$
 
 There is no prediction error. Therefore, **MAE = 0 is perfect**.
@@ -238,13 +238,13 @@ evaluated example.
 ### Formula
 
 $$
-\\boxed{R^2=1-\\frac{SS_{res}}{SS_{tot}}}
+\boxed{R^2=1-\frac{SS_{res}}{SS_{tot}}}
 $$
 
 Residual sum of squares:
 
 $$
-SS_{res}=\\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2
+SS_{res}=\\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
 $$
 
 Total sum of squares:
@@ -255,11 +255,11 @@ $$
 
 Where:
 
--   \\(y_i\\) = actual value for row \\(i\\)
--   \\(\\hat{y}\_i\\) = predicted value for row \\(i\\)
--   \\(\\bar{y}\\) = mean of all actual values
--   \\(SS\_{res}\\) = sum of squared prediction errors
--   \\(SS\_{tot}\\) = sum of squared differences between actual values
+-   \(y_i\) = actual value for row \(i\)
+-   \(\hat{y}_i\) = predicted value for row \(i\)
+-   \(\\bar{y}\) = mean of all actual values
+-   \(SS_{res}\) = sum of squared prediction errors
+-   \(SS_{tot}\) = sum of squared differences between actual values
     and their mean
 
 ### Step 1: Calculate the mean of actual values
@@ -271,7 +271,7 @@ Actual values:
 ```
 
 $$
-\\bar{y}=\\frac{40+50+60+70+80}{5}=60
+\\bar{y}=\frac{40+50+60+70+80}{5}=60
 $$
 
 ### Step 2: Calculate SSres
@@ -311,13 +311,13 @@ $$
 ### Step 4: Calculate R²
 
 $$
-R^2=1-\\frac{SS_{res}}{SS_{tot}}
+R^2=1-\frac{SS_{res}}{SS_{tot}}
 $$
 
 Substitute the values:
 
 $$
-R^2=1-\\frac{58}{1000}
+R^2=1-\frac{58}{1000}
 $$
 
 $$
@@ -339,7 +339,7 @@ $$
 Then:
 
 $$
-R^2=1-\\frac{0}{1000}=1
+R^2=1-\frac{0}{1000}=1
 $$
 
 **R² = 1 means perfect predictions on the evaluated data**, provided the
@@ -480,7 +480,7 @@ Linear Regression uses **Ordinary Least Squares (OLS)** to find the line
 that minimizes the sum of squared residuals:
 
 $$
-SSE=\\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2
+SSE=\\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
 $$
 
 We provide historical examples, and the algorithm learns the slope and
