@@ -1,112 +1,311 @@
-# 🏠 Decision Tree House Price Guesser
+# 🏠 Decision Tree Regressor: How Training Works
 
-**Teach your computer to guess a house price by asking YES / NO questions.**
+**Imagine you are teaching a child to guess house prices by asking YES / NO questions about distance.** The child does not learn a formula. The child learns a list of good questions.
 
-Never written code before? Perfect. Go slowly, from top to bottom.
+**What is in this folder?**
 
----
-
-## 1. The big idea
-
-In our pretend town, the price depends on how far the house is from the city centre:
-
-| Where | Price |
+| File | What it does |
 |---|---|
-| 0 to 4 km: the city centre 🏙️ | Very high |
-| 4 to 10 km: near the city | Quite high |
-| 10 to 15 km: an old factory area 🏭 | Suddenly low |
-| 15 to 19 km: a new IT park 💻 | Suddenly high again! |
-| More than 19 km: villages 🌾 | Low, and slowly lower |
+| `house_data.csv` | 200 example houses (made up for learning) |
+| `train.py` | Teaches the computer. **This page explains it.** |
+| `predict.py` | Asks you a distance, guesses the price and draws 2 graphs |
+| `CODE_GUIDE.md` | Explains every line of code, how to install Python, and how to fix errors |
 
-The price **jumps** up and down like stairs. We show the computer 200 houses, it learns the jumps, and then it guesses the price of a new house. Learning from examples like this is called **machine learning**.
-
----
-
-## 2. What is a Decision Tree?
-
-Do you know the game **"Guess the animal"**?
-
-> Does it fly? **No.** Does it live in water? **No.** Does it say meow? **Yes.** It is a cat! 🐱
-
-A decision tree plays the same game with houses:
-
-```
-              Is it 18.9 km or closer?
-               /                  \
-             YES                   NO
-              |                     |
-     3.95 km or closer?     28.45 km or closer?
-        /        \             /        \
-      YES        NO          YES        NO
-       |          |           |          |
-    178 lakhs   (ask more)  72 lakhs   50 lakhs
-```
-
-- Each **question** is a branch.
-- Each **answer at the end** is called a **leaf** 🍃.
-- The leaf's price is the **average** price of all the study houses that landed there.
-
-**Regressor** means it guesses a **number** (a price). A tree that guesses a **name** (cat or dog) is called a classifier.
-
-### How does it choose the questions?
-
-It tries every possible question: "4 km? 5 km? 6 km?..." It keeps the one that makes the two groups **most alike inside**: cheap houses with cheap ones, expensive with expensive. Then it does the same again inside each group.
-
----
-
-## 3. What is in the folder?
-
-| File | Think of it as | What it does |
-|---|---|---|
-| `house_data.csv` | 📖 The story book | 200 houses with distance and price |
-| `train.py` | 👩‍🏫 The teacher | Learns which questions to ask |
-| `predict.py` | 🔮 The guesser | Asks you a distance, guesses the price in two ways and draws 2 graphs |
-| `example_graph.png` | 🖼️ A photo | The graphs shown on this page |
-| `README.md` | 🗺️ The map | This page |
-
-Running `train.py` creates `house_model.pkl`. That is the computer's **saved brain** 🧠. Running `predict.py` creates `graph.png`, a picture of your latest guess.
-
-> **Note:** The houses are made up for learning. Do not use this to buy or sell a real house.
-
----
-
-## 4. Let's run it!
-
-**Step 1: Install Python** from https://www.python.org/downloads/. On Windows, tick **"Add Python to PATH"** before you click Install.
-
-**Step 2: Unzip the folder.** On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click it.
-
-**Step 3: Open a terminal in the folder.** A terminal is a window where you type orders to the computer.
-
-- **Windows:** open the `04decisionTreeRegressor` folder, click the address bar, type `cmd`, press **Enter**.
-- **Mac:** open the **Terminal** app, type `cd ` (with a space after it), drag the folder in, press **Enter**.
-
-**Step 4: Install the helpers.** You need the internet, and you do this only once.
+**To run it,** open a terminal in this folder and type these one at a time:
 
 ```
 python -m pip install pandas scikit-learn joblib matplotlib
-```
-
-**Step 5: Teach the computer.**
-
-```
 python train.py
+python predict.py
 ```
 
-You will see something like:
+New to all this? `CODE_GUIDE.md` shows each step slowly.
+
+---
+
+## 1. First, what data are we giving to the model?
+
+Your CSV has 200 houses. We give the model only **ONE clue**:
 
 ```
-Number of houses: 200
-Houses to study: 160 | Houses for the exam: 40
-Straight line
-  Study score     : 0.680
-  Exam score      : 0.535   (1.0 is perfect)
-  Average mistake : 21.04 lakhs
-Decision tree
-  Study score     : 0.925
-  Exam score      : 0.885   (1.0 is perfect)
-  Average mistake : 10.35 lakhs
-The questions in the tree:
+distance_km      (how far the house is from the city centre)
+```
+
+And we ask it to predict:
+
+```
+price_lakhs      (1 lakh = 100,000 rupees)
+```
+
+These are the first houses in your CSV:
+
+| Distance from city | House price |
+|---|---|
+| 12.9 km | 69.29 lakhs |
+| 27.8 km | 59.87 lakhs |
+| 8.6 km | 117.39 lakhs |
+| 2.3 km | 175.64 lakhs |
+| 9.7 km | 116.53 lakhs |
+| 21.7 km | 70.64 lakhs |
+| 23.5 km | 76.95 lakhs |
+| 16.4 km | 141.64 lakhs |
+
+Look closely. The house at 16.4 km costs **more** than the house at 8.6 km! So "far = cheap" is not always true here.
+
+The model must discover:
+
+- Are houses near the city expensive?
+- Where does the price suddenly change?
+- Is there a far place that is expensive again?
+
+**We do not give these rules to the model. It must find them in the CSV.**
+
+### Study houses and exam houses
+
+Before training, `train.py` splits the houses:
+
+| Group | Houses | Used for |
+|---|---|---|
+| `X_train`, `y_train` | 160 | Studying |
+| `X_test`, `y_test` | 40 | A surprise exam |
+
+`X` is the clue (distance). `y` is the answer (price). The model never sees the exam houses while it studies.
+
+---
+
+## 2. How does the Decision Tree learn?
+
+Imagine you are a house seller. Someone asks: *"How much will this house cost?"* You start asking questions:
+
+**Question 1: Is the house within 18.9 km of the city centre?**
+
+- YES → Ask another question.
+- NO → It is in the villages. Probably about 50 to 72 lakhs.
+
+**Question 2: Is it within 3.95 km?**
+
+- YES → It is in the city centre! About 178 lakhs.
+- NO → Ask another question.
+
+That is a Decision Tree. And here is the clever part: **nobody told the computer to use 18.9 or 3.95.** It found those numbers by itself.
+
+---
+
+## 3. How does training actually happen?
+
+```python
+tree = DecisionTreeRegressor(max_leaf_nodes=6, random_state=42)
+tree.fit(X_train, y_train)
+```
+
+### A. `DecisionTreeRegressor(...)`: a blank notebook 📓
+
+This makes an **empty** tree. It knows nothing yet, like a student with a blank notebook.
+
+- `max_leaf_nodes=6` means: make at most **six** final groups.
+- `random_state=42` means: give the same result every time we run it.
+
+### B. `tree.fit(...)`: the learning 🧠
+
+This is where the real learning happens. The computer looks at the 160 study houses and tries many questions:
+
+- Is the distance 5 km or less?
+- Is it 10 km or less?
+- Is it 15 km or less?
+- ...and so on, between all the houses.
+
+For each question it checks: **"Do the houses in each group now have similar prices?"** It keeps the best question.
+
+---
+
+## 4. How does it decide which question is best?
+
+**This is the most important idea.** Let's use six pretend houses:
+
+| Distance | Price |
+|---|---|
+| 2 km | 120 |
+| 3 km | 110 |
+| 4 km | 100 |
+| 15 km | 45 |
+| 18 km | 35 |
+| 20 km | 30 |
+
+### Option A: Is the distance less than 10 km?
+
+| Group | Prices | Average |
+|---|---|---|
+| YES | 120, 110, 100 | 110 |
+| NO | 45, 35, 30 | 36.67 |
+
+**Good!** Inside each group, the prices are close together.
+
+### Option B: Is the distance less than 3 km?
+
+| Group | Prices | Average |
+|---|---|---|
+| YES | 120 | 120 |
+| NO | 110, 100, 45, 35, 30 | 64 |
+
+**Bad!** The NO group is a mess. It has 110 and 30 together. If we guess 64 for all of them, we are wrong for every house.
+
+### How does it measure "a mess"?
+
+It uses the **Mean Squared Error (MSE)**. A long name, but only three small steps:
+
+1. For each house, find how far its price is from its group's average.
+2. Multiply that number by itself, so big mistakes count much more.
+3. Take the average of all of them.
+
+For Option A, the YES group has an average of 110:
+
+| Price | Away from 110 | Times itself |
+|---|---|---|
+| 120 | 10 | 100 |
+| 110 | 0 | 0 |
+| 100 | −10 | 100 |
+
+(100 + 0 + 100) ÷ 3 = **66.67**. The NO group gives **38.89**. Both groups have 3 houses, so together: **52.78**.
+
+| | Mess left (MSE) |
+|---|---|
+| Before any question | 1397.22 |
+| **Option A: less than 10 km** | **52.78** 😀 |
+| Option B: less than 3 km | 961.67 😟 |
+
+Smaller is better, so **Option A wins**.
+
+### Now with your real houses
+
+The same contest with your 160 study houses. The mess before any question is **1665.1**.
+
+| Question | Mess left |
+|---|---|
+| 5 km or less? | 901.2 |
+| 10 km or less? | 843.0 |
+| 14.9 km or less? | 1244.9 |
+| **18.9 km or less?** | **758.6** 🏆 |
+| 25 km or less? | 1194.6 |
+
+That is why the first question in your tree is **18.9 km**.
+
+---
+
+## 5. What happens after the first question?
+
+The tree does not stop. It looks at its groups and asks: *"Which split will clean up the most mess now?"* Then it does it again, and again.
+
+This is how **your** tree really grew:
+
+| Leaves | New question it added | Mess left | Exam score |
+|---|---|---|---|
+| 2 | 18.90 km | 758.6 | 0.368 |
+| 3 | 3.95 km | 361.9 | 0.754 |
+| 4 | 14.90 km | 303.8 | 0.784 |
+| 5 | 9.95 km | 152.3 | 0.880 |
+| 6 | 28.45 km | 124.7 | 0.885 |
+
+Each question makes the groups cleaner. The last one helps only a little.
+
+### What is inside each leaf? 🍃
+
+A **leaf** is a final group. Its prediction is the **average price** of the study houses in it:
+
+| Leaf | Study houses inside | Prediction | What is it? |
+|---|---|---|---|
+| 3.95 km or less | 21 | **178.30 lakhs** | City centre 🏙️ |
+| 3.95 to 9.95 km | 27 | **126.52 lakhs** | Near the city |
+| 9.95 to 14.90 km | 19 | **79.90 lakhs** | Old factory area 🏭 |
+| 14.90 to 18.90 km | 30 | **129.89 lakhs** | New IT park 💻 |
+| 18.90 to 28.45 km | 52 | **71.87 lakhs** | Villages 🌾 |
+| More than 28.45 km | 11 | **49.81 lakhs** | Far villages |
+
+The tree found the IT park by itself! It does not know the words "IT park". It only saw that the prices there are high.
+
+---
+
+## 6. What exactly does `max_leaf_nodes=6` do?
+
+Imagine 100 students. You tell the teacher: *"Put them into groups by their marks, but make at most **six** groups."* The teacher cannot make seven.
+
+Your tree has the same rule: at most six leaves.
+
+```
+                          18.90 km or less?
+                      YES /              \ NO
+             3.95 km or less?          28.45 km or less?
+            YES /       \ NO          YES /       \ NO
+           178.30   14.90 km or less?   71.87      49.81
+                    YES /       \ NO
+             9.95 km or less?   129.89
+             YES /      \ NO
+            126.52     79.90
+```
+
+Count the numbers at the ends: six leaves. ✅
+
+### Why limit the leaves?
+
+Because a tree with no limit starts to **memorise**:
+
+| Limit | Study score | Exam score |
+|---|---|---|
+| 2 leaves | 0.544 | 0.368 |
+| **6 leaves** | 0.925 | **0.885** 🏆 |
+| 100 leaves | 0.977 | 0.837 |
+
+- **2 leaves:** too simple. It has not learned enough. This is **underfitting**.
+- **100 leaves:** great at homework, weaker in the exam. It memorised. This is **overfitting**.
+
+---
+
+## 7. How do we know the tree learned properly?
+
+```python
+for name, model in [("Straight line", line), ("Decision tree", tree)]:
+    guesses = model.predict(X_test)
+    print(name)
+    print(f"  Study score     : {model.score(X_train, y_train):.3f}")
+    print(f"  Exam score      : {model.score(X_test, y_test):.3f}   (1.0 is perfect)")
+    print(f"  Average mistake : {mean_absolute_error(y_test, guesses):.2f} lakhs")
+```
+
+You are comparing two students. Both get the same study material and the same exam.
+
+| Word | Meaning |
+|---|---|
+| **Study score** | How well it does on houses it studied |
+| **Exam score** | How well it does on houses it has never seen. **This one matters most.** |
+| **Average mistake** | How many lakhs the guesses are wrong by, on average |
+
+**Your real results:**
+
+| Student | Study score | Exam score | Average mistake |
+|---|---|---|---|
+| Straight line | 0.680 | 0.535 | 21.04 lakhs |
+| **Decision tree** | 0.925 | **0.885** | **10.35 lakhs** |
+
+**The decision tree wins.** Its average mistake is about half as big.
+
+Why does the straight line lose? The price goes down, then **up** at the IT park, then down again. A straight line can only go one way.
+
+![Two graphs. The straight line misses the jumps. The decision tree follows them like stairs.](example_graph.png)
+
+The grey sticks are the mistakes. They are long on the left and short on the right. The tree looks like **stairs** because every house in a leaf gets the same price.
+
+> **What is this score?** Its name is **R²**. 1.0 is perfect. 0 is about as good as always saying the average price. Below 0 is even worse than that!
+
+---
+
+## 8. What does `export_text()` do?
+
+```python
+print(export_text(tree, feature_names=["distance_km"]))
+```
+
+It prints the questions the tree learned. This is **your real tree**:
+
+```
 |--- distance_km <= 18.90
 |   |--- distance_km <= 3.95
 |   |   |--- value: [178.30]
@@ -123,361 +322,46 @@ The questions in the tree:
 |   |   |--- value: [71.87]
 |   |--- distance_km >  28.45
 |   |   |--- value: [49.81]
-
-Saved! Now run:  python predict.py
 ```
 
-**Step 6: Ask for a guess.**
+`<=` means "less than or equal to". `>` means "more than". `value` is the price in that leaf.
 
-```
-python predict.py
-```
+### Let's walk through it: a house at 12 km
 
-```
-How far is the house from the city centre in km, 0.5 to 30 (or q to quit): 12
->>> Straight line: 120.51 lakhs (Rs 12,051,235)
->>> Decision tree: 79.90 lakhs (Rs 7,989,789)   <- trust this one
-    The tree's answer is the average price of 19 similar houses
-Graph saved as graph.png. Close the graph window to continue.
-```
+1. Is 12 ≤ 18.90? **Yes.**
+2. Is 12 ≤ 3.95? **No.**
+3. Is 12 ≤ 14.90? **Yes.**
+4. Is 12 ≤ 9.95? **No.** We reached a leaf!
 
-Two graphs open in a new window. Look at them, then **close the window** to continue. Try more distances. Type `q` to stop. 🎉
-
-> **On Mac or Linux:** if `python` does not work, type `python3` instead.
+**Prediction: 79.90 lakhs.** Type `12` in `predict.py` and you get the same answer. ✅
 
 ---
 
-## 5. The code, explained slowly
-
-Open each file beside this page and follow along.
-
-### First, a tiny Python lesson
-
-You will see these again and again:
-
-| You see | Baby meaning |
-|---|---|
-| `# hello` | A note for humans. The computer skips it. |
-| `area = 5` | A box named `area` with 5 inside. `=` means "put into the box". |
-| `print("hi")` | Show words on the screen. |
-| `import tool` | Take a tool out of the toy box. |
-| `import tool as t` | Take it out and give it a short nickname, `t`. |
-| `model.fit(X, y)` | The dot means "use a skill that belongs to it". Here, the model uses its skill `fit`. |
-| `def draw():` | Teach the computer a new trick called `draw`. It only does the trick when we call it later. |
-| `f"Price: {price:.2f}"` | Words with a box inside. `{price:.2f}` shows the price with 2 numbers after the dot. |
-| Spaces at the start of a line | "This line belongs to the line above it." Do not delete them! |
-
-### `house_data.csv`
-
-```
-distance_km,price_lakhs
-12.9,69.29
-```
-
-The first line has the column names. Each line after that is one house. This one is 12.9 km from the city centre and costs 69.29 lakhs (1 lakh = 100,000 rupees).
-
-### `train.py` (the teacher)
-
-**Step 1: Bring in the tools**
-
-| Tool | Its job |
-|---|---|
-| `Path` | Finds files on your computer |
-| `joblib` | Saves the brains |
-| `pandas` (nickname `pd`) | Reads tables |
-| `LinearRegression` | Draws a straight line, to compare |
-| `DecisionTreeRegressor` | Grows the tree |
-| `export_text` | Prints the tree as words |
-| `mean_absolute_error` | Measures the average mistake |
-| `train_test_split` | Hides some houses for the exam |
-
-```python
-FOLDER = Path(__file__).resolve().parent
-```
-
-"Remember which folder I am in", so Python can find the CSV next to this file.
-
-**Step 2: Open the CSV**
-
-```python
-data = pd.read_csv(FOLDER / "house_data.csv")
-```
-
-Read the table and put it in a box called `data`.
-
-**Step 3: Clue and answer**
-
-```python
-X = data[["distance_km"]]
-y = data["price_lakhs"]
-```
-
-`X` is the clue (distance). `y` is the answer (price). X has **two** brackets because the learner wants a **table** of clues, even when there is only one.
-
-**Step 4: Hide some houses for a surprise exam**
-
-```python
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-```
-
-`test_size=0.2` hides 20% of the houses. So **160 houses** are for studying (`train`) and **40 houses** are hidden for the exam (`test`). `random_state=42` shuffles the same way every time, so your results repeat.
-
-**The exam is very important for trees.** A tree can learn the study houses by heart, like a child who memorises the answers. Only new houses show whether it really understood.
-
-**Step 5: Try a straight line first**
-
-```python
-line = LinearRegression()
-line.fit(X_train, y_train)
-```
-
-Make an empty brain, then `fit` ("study!"). It can only draw one straight line.
-
-**Step 6: Now grow a decision tree**
-
-```python
-tree = DecisionTreeRegressor(max_leaf_nodes=6, random_state=42)
-tree.fit(X_train, y_train)
-```
-
-`max_leaf_nodes=6` means "you may have at most **6 leaves**", so only 6 different answers. Without a limit, the tree would grow a leaf for almost every house and just memorise them.
-
-**Step 7: Give both of them the exam**
-
-```python
-for name, model in [("Straight line", line), ("Decision tree", tree)]:
-    guesses = model.predict(X_test)
-```
-
-`for` means "do this once for each thing in the list". So both get the same exam.
-
-- **Study score:** how well it does on houses it has already seen.
-- **Exam score:** how well it does on hidden houses. **This is the one that matters.** 1.0 is perfect.
-- **Average mistake:** how many lakhs the guesses are wrong by, on average. Smaller is better.
-
-**Step 8: Show the questions**
-
-```python
-print(export_text(tree, feature_names=["distance_km"]))
-```
-
-`export_text` writes the tree as words. This is the best thing about a decision tree: **you can read exactly how it thinks!** More `|` signs mean a deeper question. `value` is the price in that leaf.
-
-**Step 9: Save both brains**
+## 9. What happens when we save the model?
 
 ```python
 joblib.dump({"line": line, "tree": tree}, FOLDER / "house_model.pkl")
 ```
 
-The `{ }` is a **dictionary**: a box with labelled drawers. One drawer is called "line" and one is called "tree".
+You are saving two trained brains in one file:
 
-### `predict.py` (the guesser)
+1. **The straight line brain**, in the drawer called `"line"`.
+2. **The decision tree brain**, in the drawer called `"tree"`.
 
-**Step 1: Bring in the tools.** One is new: `matplotlib.pyplot`, nickname `plt`. It draws graphs.
+Later, `predict.py` opens the file and uses both brains **without training them again**. It gives them a new distance and asks for a price.
 
-**Step 2: Wake up the brains**
-
-```python
-if not MODEL_FILE.exists():
-    raise SystemExit("I have not learned yet! Please run first:  python train.py")
-brains = joblib.load(MODEL_FILE)
-line = brains["line"]
-tree = brains["tree"]
 ```
-
-If the brain file is not there, stop and tell the user what to do. If it is there, open it and take out the two brains by their names.
-
-Then we open the houses and split them again with `random_state=42`. The same number gives the **same** 40 exam houses as in `train.py`.
-
-**Step 3: Teach the computer to draw one graph**
-
-```python
-def draw_one(box, name, model, color, distance):
+house_data.csv  -->  train.py  -->  house_model.pkl  -->  predict.py  -->  price + 2 graphs
 ```
-
-`def` teaches a new trick called `draw_one`. We need two graphs that look the same, so we write it once and use it twice.
-
-```python
-    guesses = model.predict(X_test)
-    mistake = mean_absolute_error(y_test, guesses)
-    score = model.score(X_test, y_test)
-```
-
-Guess the 40 exam houses, then find the average mistake and the score.
-
-```python
-    box.scatter(X_train["distance_km"], y_train, color="#9dc8f7", s=20,
-    box.vlines(X_test["distance_km"], y_test, guesses, color="#808080", label="Mistake")
-    box.scatter(X_test["distance_km"], y_test, color="#1757ac", s=35, zorder=2,
-```
-
-- `scatter` draws **dots**: how far right is the distance, how high is the price. Pale blue dots are study houses. Dark blue dots are exam houses. (`#9dc8f7` is just a colour code.)
-- `vlines` draws **standing sticks**, from the real price to the guessed price. **A long stick is a big mistake.**
-
-```python
-    road = pd.DataFrame({"distance_km": [step / 10 for step in range(5, 301)]})
-    box.plot(road["distance_km"], model.predict(road), color=color,
-```
-
-`range(5, 301)` counts 5, 6, 7... up to 300. Divided by 10, that is 0.5, 0.6, 0.7... up to 30 km. We ask for a guess at every step of the road, and `plot` joins the guesses into a line.
-
-```python
-    price = model.predict(pd.DataFrame({"distance_km": [distance]}))[0]
-    box.scatter([distance], [price], color="black", marker="*", s=300,
-```
-
-Your house, as a big black star. `[0]` takes the first guess from the list. Python counts from 0!
-
-**Step 4: Put 2 graphs side by side**
-
-```python
-    figure, (left, right) = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
-    draw_one(left, "Straight line", line, "#f47230", distance)
-    draw_one(right, "Decision tree", tree, "#00b894", distance)
-```
-
-`subplots(1, 2)` splits the paper into 1 row with 2 boxes. `sharey=True` gives both the **same price ruler**, so the comparison is fair.
-
-```python
-    figure.savefig(FOLDER / "graph.png", dpi=120)
-    plt.show()
-    plt.close()
-```
-
-- `savefig` saves the picture as `graph.png`. Each new guess replaces the old picture.
-- `show` opens the window. **The program waits until you close it.**
-- `close` throws the paper away, so the next graph starts clean.
-
-**Step 5: Keep asking**
-
-```python
-while True:
-    if text.lower() == "q":
-        break
-```
-
-`while True` means "do this again and again". `break` means "stop repeating". `lower()` makes big letters small, so `Q` works too.
-
-```python
-    try:
-        distance = float(text)
-    except ValueError:
-        print("Oops! Please type a number only, like 12")
-        continue
-```
-
-What you type is always **words**. `float` turns it into a real number. If you typed `abc`, that fails. `try` and `except` are a safety net: "Try this. If it breaks, do this instead." `continue` jumps back to the question.
-
-```python
-    if not 0.5 <= distance <= 30:
-```
-
-The computer never saw houses outside this range, so we do not let it guess there.
-
-**Step 6: Guess in both ways**
-
-```python
-    house = pd.DataFrame({"distance_km": [distance]})
-    line_price = line.predict(house)[0]
-    tree_price = tree.predict(house)[0]
-```
-
-Make a tiny table with one house and ask both brains.
-
-**Step 7: How many houses share this answer?**
-
-```python
-    leaf = tree.apply(house)[0]
-    friends = (tree.apply(X_train) == leaf).sum()
-```
-
-`apply` says **which leaf** a house lands in. Then we count how many study houses are in the same leaf. The guess is their average price.
-
-**Step 8: Draw the 2 graphs.** Now we use the trick we taught in Step 4.
 
 ---
 
-## 6. How bad and how good?
+## 10. Remember this
 
-![Two graphs side by side. The straight line misses the jumps. The decision tree follows them like stairs.](example_graph.png)
+1. A decision tree learns **questions**, not a formula.
+2. The best question makes each group's prices **as similar as possible**.
+3. Each leaf predicts the **average** of its houses.
+4. Too few leaves: not enough learning. Too many leaves: memorising.
+5. Always trust the **exam score**, not the study score.
 
-Look at the **grey sticks**, the mistakes. On the left they are long. On the right they are much shorter.
-
-| | Straight line | Decision tree |
-|---|---|---|
-| Exam score (1.0 is perfect) | 0.535 😟 | **0.885** 😀 |
-| Average mistake | 21.04 lakhs | **10.35 lakhs** |
-| City centre (0 to 4 km) | Guesses too low | Good |
-| Factory area (10 to 15 km) | Guesses **too high** | Good |
-| IT park (15 to 19 km) | Guesses **too low** | Good |
-
-The straight line's average mistake is about **2 times bigger**.
-
-**Why does the tree look like stairs?** 🪜 Each flat step is one leaf. Everyone in the same leaf gets the same price. The prices in our town jump like stairs too, so the tree fits well.
-
----
-
-## 7. Check it yourself
-
-Let's guess the price at **12 km** using the questions that `train.py` printed:
-
-| Question | Answer |
-|---|---|
-| Is 12 ≤ 18.90? | **Yes** |
-| Is 12 ≤ 3.95? | **No** |
-| Is 12 ≤ 14.90? | **Yes** |
-| Is 12 ≤ 9.95? | **No** → we reached a leaf! |
-
-The leaf says **79.90 lakhs** ✅. The same as the computer's guess. No maths at all, just four questions!
-
----
-
-## 8. All the models together
-
-Projects 04, 05 and 06 use the **same CSV** and the **same exam**, so we can compare them:
-
-| Model | Project | Exam score | Average mistake |
-|---|---|---|---|
-| Only 5 boosting trees | 06 | 0.474 | 23.33 lakhs |
-| Straight line | 04 | 0.535 | 21.04 lakhs |
-| One big tree, no limit | 05 | 0.839 | 12.31 lakhs |
-| **Random forest** | 05 | 0.870 | 10.89 lakhs |
-| **Gradient boosting** | 06 | 0.880 | 10.81 lakhs |
-| **Small decision tree** | 04 | 0.885 | 10.35 lakhs |
-
-**Surprise: the small, simple tree wins here, by a tiny bit!** Our data has only one clue and a few clear stairs, which is perfect for a small tree. The last three are so close that a different set of houses could change the order.
-
-With **many** clues (size, rooms, age, area...), forests and boosting usually do better than one tree. So the lesson is: **start simple, then test which one is best on your data.**
-
----
-
-## 9. Be careful
-
-- **Too many leaves is bad.** The tree memorises the houses instead of understanding them. This is called **overfitting**. Project 05 shows it.
-- **Too few leaves is also bad.** With 2 leaves it knows only 2 prices.
-- **A tree cannot go beyond what it saw.** It can only give prices that are averages of the study houses.
-
----
-
-## 10. Something went wrong?
-
-| What you see | What to do |
-|---|---|
-| `python is not recognized` or `command not found` | Try `python3` or `py`. If that fails, install Python again and tick "Add Python to PATH". |
-| `No module named ...` | Do Step 4 again. |
-| `can't open file 'train.py'` | Wrong folder. Do Step 3 again. |
-| `I have not learned yet!` | Run `python train.py` first. |
-| The program looks stuck after a guess | It is waiting for you. Close the graph window. |
-| No graph window opens | Open `graph.png` in the project folder. The picture is saved there too. |
-
----
-
-## 11. Play and learn
-
-1. Guess 14.8 and then 15. Only 200 metres apart, but the price jumps! Find both leaves in the printed tree.
-2. Guess 11, 12 and 13. Why is the price exactly the same? (Hint: same leaf 🍃)
-3. In `train.py`, change `max_leaf_nodes=6` to `2`, run it, and look at the graph. Then try `100`. Watch the study score and the exam score.
-
-**The whole project in one line:** `train.py` learns the best yes / no questions, and `predict.py` follows them to a price. Well done! 🎈
+**Next:** project 05, Random Forest. What if we ask 100 trees instead of one? 🌳🌳🌳

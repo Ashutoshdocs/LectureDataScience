@@ -1,241 +1,107 @@
-# 🏠 Gradient Boosting House Price Guesser
+# 🏠 Gradient Boosting Regressor: How Training Works
 
-**Teach your computer to guess a house price by fixing its own mistakes, again and again.**
+**Imagine an artist drawing a face. The first drawing is bad. The artist looks at the mistakes, fixes a little, looks again, and fixes a little more.** After 100 small fixes, it is a good drawing.
 
-Never written code before? Perfect. Go slowly, from top to bottom.
+**What is in this folder?**
 
----
-
-## 1. The big idea
-
-In our pretend town, the price depends on how far the house is from the city centre:
-
-| Where | Price |
+| File | What it does |
 |---|---|
-| 0 to 4 km: the city centre 🏙️ | Very high |
-| 4 to 10 km: near the city | Quite high |
-| 10 to 15 km: an old factory area 🏭 | Suddenly low |
-| 15 to 19 km: a new IT park 💻 | Suddenly high again! |
-| More than 19 km: villages 🌾 | Low, and slowly lower |
+| `house_data.csv` | 200 example houses (made up for learning) |
+| `train.py` | Teaches the computer. **This page explains it.** |
+| `predict.py` | Asks you a distance, guesses the price and draws 2 graphs |
+| `CODE_GUIDE.md` | Explains every line of code, how to install Python, and how to fix errors |
 
-The price **jumps** up and down like stairs. We show the computer 200 houses, it learns the jumps, and then it guesses the price of a new house. Learning from examples like this is called **machine learning**.
+**To run it,** open a terminal in this folder and type these one at a time:
+
+```
+python -m pip install pandas scikit-learn joblib matplotlib
+python train.py
+python predict.py
+```
+
+New to all this? `CODE_GUIDE.md` shows each step slowly.
 
 ---
 
-## 2. What is Gradient Boosting?
+## 1. First, what data are we giving to the model?
 
-First, a quick reminder. A **decision tree** guesses a price by asking yes / no questions, like "Is it closer than 4 km?" (Project 04 explains it slowly.)
+Your CSV has 200 houses. We give the model only **ONE clue**:
 
-**Gradient boosting** uses many **tiny** trees, one after another. Each new tree looks at the mistakes so far and **fixes a little bit**.
+```
+distance_km      (how far the house is from the city centre)
+```
 
-### Drawing a face ✏️
+And we ask it to predict:
 
-1. First you draw a plain circle. It is a bad face.
-2. You look: "The eyes are missing." You add eyes.
-3. You look again: "The nose is missing." You add a nose.
-4. After many small fixes, it is a good face!
+```
+price_lakhs      (1 lakh = 100,000 rupees)
+```
 
-### The same with a house
+These are the first houses in your CSV:
 
-Say the real price is **180**:
+| Distance from city | House price |
+|---|---|
+| 12.9 km | 69.29 lakhs |
+| 27.8 km | 59.87 lakhs |
+| 8.6 km | 117.39 lakhs |
+| 2.3 km | 175.64 lakhs |
+| 9.7 km | 116.53 lakhs |
+| 21.7 km | 70.64 lakhs |
+| 23.5 km | 76.95 lakhs |
+| 16.4 km | 141.64 lakhs |
 
-| Round | Guess | Mistake left | What happens |
-|---|---|---|---|
-| Start | 105 | 75 | Begin with the average price |
-| Tree 1 | 112.5 | 67.5 | Fix 10% of 75 |
-| Tree 2 | 119.3 | 60.8 | Fix 10% of 67.5 |
-| ... | ... | ... | Keep going |
-| Tree 100 | about 180 | almost 0 | Very close! |
+Look closely. The house at 16.4 km costs **more** than the house at 8.6 km! So "far = cheap" is not always true here.
+
+The model must discover:
+
+- Are houses near the city expensive?
+- Where does the price suddenly change?
+- Is there a far place that is expensive again?
+
+**We do not give these rules to the model. It must find them in the CSV.**
+
+### Study houses and exam houses
+
+Before training, `train.py` splits the houses:
+
+| Group | Houses | Used for |
+|---|---|---|
+| `X_train`, `y_train` | 160 | Studying |
+| `X_test`, `y_test` | 40 | A surprise exam |
+
+`X` is the clue (distance). `y` is the answer (price). The model never sees the exam houses while it studies.
+
+---
+
+## 2. How does Gradient Boosting learn?
+
+### A quick reminder: one tree
+
+A **decision tree** asks YES / NO questions like "Is it within 4 km?" until it reaches a **leaf** 🍃 with a number in it. (Project 04 explains this slowly.)
+
+### The new idea: learn from mistakes
+
+1. Start with a very simple guess: the **average price** for every house.
+2. Look at the **mistakes**.
+3. Grow a **tiny tree** that predicts the mistakes.
+4. Fix the guesses **a little bit**.
+5. Go back to step 2. Repeat 100 times.
+
+**Surprise:** the tiny trees do not learn *prices*. They learn **mistakes**!
 
 ### Forest or boosting?
 
 | | Random forest (project 05) | Gradient boosting |
 |---|---|---|
-| Trees work | All at the **same time** | **One after another** |
+| Trees learn | The price | The **mistakes** left so far |
+| Trees work | Alone | **One after another** |
 | Each tree is | Big | Tiny |
-| Final answer | The **average** | Start + **all the small fixes** |
+| Final answer | The average | Start + all the small fixes |
 | Like | 100 friends voting | One artist fixing a drawing 100 times |
 
-**Boosting** means making many weak helpers strong together. **Gradient** is a maths word for "which way should I go to make the mistake smaller?"
-
 ---
 
-## 3. What is in the folder?
-
-| File | Think of it as | What it does |
-|---|---|---|
-| `house_data.csv` | 📖 The story book | 200 houses with distance and price |
-| `train.py` | 👩‍🏫 The teacher | Grows small trees one by one, each fixing old mistakes |
-| `predict.py` | 🔮 The guesser | Asks you a distance, guesses the price in two ways and draws 2 graphs |
-| `example_graph.png` | 🖼️ A photo | The graphs shown on this page |
-| `README.md` | 🗺️ The map | This page |
-
-Running `train.py` creates `house_model.pkl`. That is the computer's **saved brain** 🧠. Running `predict.py` creates `graph.png`, a picture of your latest guess.
-
-> **Note:** The houses are made up for learning. Do not use this to buy or sell a real house.
-
----
-
-## 4. Let's run it!
-
-**Step 1: Install Python** from https://www.python.org/downloads/. On Windows, tick **"Add Python to PATH"** before you click Install.
-
-**Step 2: Unzip the folder.** On Windows, right-click the ZIP and choose **Extract All**. On Mac, double-click it.
-
-**Step 3: Open a terminal in the folder.** A terminal is a window where you type orders to the computer.
-
-- **Windows:** open the `06gradientBoostingRegressor` folder, click the address bar, type `cmd`, press **Enter**.
-- **Mac:** open the **Terminal** app, type `cd ` (with a space after it), drag the folder in, press **Enter**.
-
-**Step 4: Install the helpers.** You need the internet, and you do this only once.
-
-```
-python -m pip install pandas scikit-learn joblib matplotlib
-```
-
-**Step 5: Teach the computer.**
-
-```
-python train.py
-```
-
-You will see something like:
-
-```
-Number of houses: 200
-Houses to study: 160 | Houses for the exam: 40
-Only 5 trees
-  Study score     : 0.524
-  Exam score      : 0.474   (1.0 is perfect)
-  Average mistake : 23.33 lakhs
-All 100 trees
-  Study score     : 0.948
-  Exam score      : 0.880   (1.0 is perfect)
-  Average mistake : 10.81 lakhs
-Saved! Now run:  python predict.py
-```
-
-**Step 6: Ask for a guess.**
-
-```
-python predict.py
-```
-
-```
-How far is the house from the city centre in km, 0.5 to 30 (or q to quit): 2
->>> Only 5 trees : 135.24 lakhs (Rs 13,524,157)
->>> All 100 trees: 178.60 lakhs (Rs 17,860,000)   <- trust this one
-    Start (average price): 105.38 lakhs
-    After tree   1: 112.67 lakhs
-    After tree   5: 135.24 lakhs
-    After tree  20: 165.64 lakhs
-    After tree  50: 176.33 lakhs
-    After tree 100: 178.60 lakhs
-Graph saved as graph.png. Close the graph window to continue.
-```
-
-Two graphs open in a new window. Look at them, then **close the window** to continue. Try more distances. Type `q` to stop. 🎉
-
-> **On Mac or Linux:** if `python` does not work, type `python3` instead.
-
----
-
-## 5. The code, explained slowly
-
-Open each file beside this page and follow along.
-
-### First, a tiny Python lesson
-
-You will see these again and again:
-
-| You see | Baby meaning |
-|---|---|
-| `# hello` | A note for humans. The computer skips it. |
-| `area = 5` | A box named `area` with 5 inside. `=` means "put into the box". |
-| `print("hi")` | Show words on the screen. |
-| `import tool` | Take a tool out of the toy box. |
-| `import tool as t` | Take it out and give it a short nickname, `t`. |
-| `model.fit(X, y)` | The dot means "use a skill that belongs to it". Here, the model uses its skill `fit`. |
-| `def draw():` | Teach the computer a new trick called `draw`. It only does the trick when we call it later. |
-| `f"Price: {price:.2f}"` | Words with a box inside. `{price:.2f}` shows the price with 2 numbers after the dot. |
-| Spaces at the start of a line | "This line belongs to the line above it." Do not delete them! |
-
-### `house_data.csv`
-
-```
-distance_km,price_lakhs
-12.9,69.29
-```
-
-The first line has the column names. Each line after that is one house. This one is 12.9 km from the city centre and costs 69.29 lakhs (1 lakh = 100,000 rupees).
-
-### `train.py` (the teacher)
-
-**Step 1: Bring in the tools**
-
-| Tool | Its job |
-|---|---|
-| `Path` | Finds files on your computer |
-| `joblib` | Saves the brains |
-| `pandas` (nickname `pd`) | Reads tables |
-| `GradientBoostingRegressor` | Grows the team of small trees |
-| `mean_absolute_error` | Measures the average mistake |
-| `train_test_split` | Hides some houses for the exam |
-
-```python
-FOLDER = Path(__file__).resolve().parent
-```
-
-"Remember which folder I am in", so Python can find the CSV next to this file.
-
-**Step 2: Open the CSV**
-
-```python
-data = pd.read_csv(FOLDER / "house_data.csv")
-```
-
-Read the table and put it in a box called `data`.
-
-**Step 3: Clue and answer**
-
-```python
-X = data[["distance_km"]]
-y = data["price_lakhs"]
-```
-
-`X` is the clue (distance). `y` is the answer (price). X has **two** brackets because the learner wants a **table** of clues, even when there is only one.
-
-**Step 4: Hide some houses for a surprise exam**
-
-```python
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-```
-
-`test_size=0.2` hides 20% of the houses. So **160 houses** are for studying (`train`) and **40 houses** are hidden for the exam (`test`). `random_state=42` shuffles the same way every time, so your results repeat.
-
-**The exam is very important for trees.** A tree can learn the study houses by heart, like a child who memorises the answers. Only new houses show whether it really understood.
-
-**Step 5: First stop early, after 5 trees**
-
-```python
-beginner = GradientBoostingRegressor(
-    n_estimators=5, learning_rate=0.1, max_depth=2, random_state=42
-)
-beginner.fit(X_train, y_train)
-```
-
-| Word | Meaning |
-|---|---|
-| `n_estimators=5` | Use only 5 trees |
-| `learning_rate=0.1` | Each tree fixes only 10% of the mistake. Small, careful steps. |
-| `max_depth=2` | Each tree is tiny: at most 2 questions in a row |
-| `random_state=42` | Same result every time |
-
-Why not fix 100% at once? A child who runs too fast falls down. Small steps usually give a better final answer.
-
-**Step 6: Now let the team grow to 100 trees**
+## 3. How does training actually happen?
 
 ```python
 expert = GradientBoostingRegressor(
@@ -244,248 +110,238 @@ expert = GradientBoostingRegressor(
 expert.fit(X_train, y_train)
 ```
 
-Everything is the same except `n_estimators=100`. So the difference you see comes **only** from having more trees.
+### A. `GradientBoostingRegressor(...)`: the rules for the team 📋
 
-**Step 7: Give both of them the exam**
+| Rule | Meaning |
+|---|---|
+| `n_estimators=100` | Use 100 small trees |
+| `learning_rate=0.1` | Each tree fixes only **10%** of the mistake |
+| `max_depth=2` | Each tree is tiny: at most 2 questions in a row, so at most 4 leaves |
+| `random_state=42` | Same result every time |
+
+### B. `expert.fit(...)`: fix, look, fix again 🧠
+
+This is where the 100 rounds happen.
+
+`train.py` also trains a `beginner` with the same rules but only **5** trees. Then we can see what happens if we stop too early.
+
+---
+
+## 4. Let's do the fixing by hand
+
+**This is the most important idea.** We use six pretend houses:
+
+| Distance | Real price |
+|---|---|
+| 2 km | 120 |
+| 3 km | 110 |
+| 4 km | 100 |
+| 15 km | 45 |
+| 18 km | 35 |
+| 20 km | 30 |
+
+To keep it short, we fix **half** (50%) of the mistake each time, and each tree asks only one question: *"Less than 10 km?"*
+
+### Start: guess the average for everyone
+
+The average is **73.33**. Now find the mistakes (real price − guess):
+
+| Distance | Real | Guess | Mistake |
+|---|---|---|---|
+| 2 km | 120 | 73.33 | **+46.67** |
+| 3 km | 110 | 73.33 | **+36.67** |
+| 4 km | 100 | 73.33 | **+26.67** |
+| 15 km | 45 | 73.33 | **−28.33** |
+| 18 km | 35 | 73.33 | **−38.33** |
+| 20 km | 30 | 73.33 | **−43.33** |
+
+**Plus** means "my guess is too low". **Minus** means "my guess is too high".
+
+### Tree 1: learn the mistakes
+
+| Question: less than 10 km? | Average mistake in the group |
+|---|---|
+| YES | **+36.67** |
+| NO | **−36.67** |
+
+Fix half of it:
+
+```
+Near houses:  73.33 + 0.5 × 36.67  =  91.67
+Far houses:   73.33 − 0.5 × 36.67  =  55.00
+```
+
+### Tree 2 and tree 3: do it again
+
+Each new tree looks at the **new** mistakes, which are now smaller:
+
+| | Near houses guess | Far houses guess | Average mistake |
+|---|---|---|---|
+| Start | 73.33 | 73.33 | 36.67 |
+| After tree 1 | 91.67 | 55.00 | 18.33 |
+| After tree 2 | 100.83 | 45.83 | 9.44 |
+| After tree 3 | 105.42 | 41.25 | 7.64 |
+
+The mistake keeps shrinking. **That is gradient boosting!**
+
+> **What does "gradient" mean?** It is a maths word for "which direction makes the mistake smaller?" Here, that direction is simply the mistake itself: go up if you were too low, go down if you were too high.
+
+---
+
+## 5. Now with your real houses
+
+The average price of your 160 study houses is **105.38 lakhs**. That is the start.
+
+### Your real tree 1
+
+It learned these **mistakes** (not prices!):
+
+| Question path | Mistake it found | Meaning |
+|---|---|---|
+| 3.95 km or less | **+72.93** | Much too low! Go up. |
+| 3.95 to 18.90 km | **+10.82** | A little too low |
+| 18.90 to 28.45 km | **−33.51** | Too high. Go down. |
+| More than 28.45 km | **−55.57** | Much too high! |
+
+### Follow one house: 2 km from the city
+
+It may fix only 10% each time:
+
+```
+Start:          105.38
+After tree 1:   105.38 + 0.1 × 72.93  =  112.67
+After tree 2:   112.67 + 0.1 × 65.64  =  119.23
+```
+
+See? In tree 2 the mistake is smaller (65.64 instead of 72.93), because tree 1 already fixed some of it.
+
+| After tree | Guess for 2 km |
+|---|---|
+| Start | 105.38 lakhs |
+| 1 | 112.67 lakhs |
+| 5 | 135.24 lakhs |
+| 20 | 165.64 lakhs |
+| 50 | 176.33 lakhs |
+| 100 | **178.60 lakhs** ✅ |
+
+Type `2` in `predict.py` and you will see these same steps.
+
+---
+
+## 6. What do the two big rules do?
+
+### `n_estimators`: how many fixes?
+
+| Trees | Study mistake | Exam mistake |
+|---|---|---|
+| 1 | 32.79 | 30.16 |
+| 5 | 24.55 | 23.33 |
+| 20 | 12.47 | 12.98 |
+| 50 | 8.47 | **10.65** 🏆 |
+| 100 | 7.55 | 10.81 |
+
+The **study** mistake keeps falling. The **exam** mistake stops falling after about 50 trees.
+
+- **Too few trees:** not finished learning. This is **underfitting**.
+- **Too many trees:** it starts to fix tiny things that are just luck. This is **overfitting**. With 1000 trees, the exam score drops from 0.880 to 0.845.
+
+This is different from a random forest, where extra trees do not cause memorising.
+
+### `learning_rate`: how big is each fix?
+
+All with 100 trees:
+
+| Learning rate | Study score | Exam score | What happens |
+|---|---|---|---|
+| 0.01 | 0.705 | 0.665 | Steps too small. Not finished! |
+| 0.05 | 0.934 | 0.883 | Good |
+| **0.1** | 0.948 | **0.880** | Good |
+| 0.5 | 0.975 | 0.853 | Steps too big |
+| 1.0 | 0.977 | 0.838 | Jumps, and memorises |
+
+It is like walking to a chair in the dark. 🪑 Tiny steps take forever. Giant jumps make you fall over it. Small, steady steps are best.
+
+---
+
+## 7. How do we know it learned properly?
 
 ```python
 for name, model in [("Only 5 trees", beginner), ("All 100 trees", expert)]:
     guesses = model.predict(X_test)
+    print(name)
+    print(f"  Study score     : {model.score(X_train, y_train):.3f}")
+    print(f"  Exam score      : {model.score(X_test, y_test):.3f}   (1.0 is perfect)")
+    print(f"  Average mistake : {mean_absolute_error(y_test, guesses):.2f} lakhs")
 ```
 
-`for` means "do this once for each thing in the list". So both get the same exam.
+You are comparing two students. Both get the same study material and the same exam.
 
-- **Study score:** how well it does on houses it has already seen.
-- **Exam score:** how well it does on hidden houses. **This is the one that matters.** 1.0 is perfect.
-- **Average mistake:** how many lakhs the guesses are wrong by, on average. Smaller is better.
+| Word | Meaning |
+|---|---|
+| **Study score** | How well it does on houses it studied |
+| **Exam score** | How well it does on houses it has never seen. **This one matters most.** |
+| **Average mistake** | How many lakhs the guesses are wrong by, on average |
 
-**Step 8: Save both brains**
+**Your real results:**
+
+| Student | Study score | Exam score | Average mistake |
+|---|---|---|---|
+| Only 5 trees | 0.524 | 0.474 | 23.33 lakhs |
+| **All 100 trees** | 0.948 | **0.880** | **10.81 lakhs** |
+
+The beginner is bad at **both** the homework and the exam. That is the sign of **underfitting**: it stopped learning too early.
+
+![Two graphs. With 5 trees the line is too flat. With 100 trees it follows the jumps.](example_graph.png)
+
+The grey sticks are the mistakes. On the left the line is too flat, because it had time for only 5 small fixes. On the right it follows the jumps.
+
+> **What is this score?** Its name is **R²**. 1.0 is perfect. 0 is about as good as always saying the average price. Below 0 is even worse than that!
+
+---
+
+## 8. Can we watch it learn?
+
+Yes! `predict.py` shows the guess after different numbers of trees:
+
+```python
+steps = list(expert.staged_predict(house))
+for number in [1, 5, 20, 50, 100]:
+    print(f"    After tree {number:>3}: {steps[number - 1][0]:.2f} lakhs")
+```
+
+- `staged_predict` gives the guess after **every** tree, from 1 to 100.
+- We print only five of them.
+- We write `number - 1` because Python counts from 0.
+
+Try `2`, then `12`, then `17`. Sometimes the guess goes the wrong way first and is fixed later. At 12 km it goes **up** to 109.02, then **down** to 87.30. The first trees put 12 km in the same group as the expensive IT park. Later trees found the old factory area and corrected it.
+
+---
+
+## 9. What happens when we save the model?
 
 ```python
 joblib.dump({"beginner": beginner, "expert": expert}, FOLDER / "house_model.pkl")
 ```
 
-The `{ }` is a **dictionary**: a box with labelled drawers. One drawer is called "beginner" and one is called "expert".
+You are saving two trained brains in one file:
 
-### `predict.py` (the guesser)
+1. **The beginner, with 5 trees**, in the drawer called `"beginner"`.
+2. **The expert, with 100 trees**, in the drawer called `"expert"`.
 
-**Step 1: Bring in the tools.** One is new: `matplotlib.pyplot`, nickname `plt`. It draws graphs.
+Later, `predict.py` opens the file and uses both brains **without training them again**. It gives them a new distance and asks for a price.
 
-**Step 2: Wake up the brains**
-
-```python
-if not MODEL_FILE.exists():
-    raise SystemExit("I have not learned yet! Please run first:  python train.py")
-brains = joblib.load(MODEL_FILE)
-beginner = brains["beginner"]
-expert = brains["expert"]
 ```
-
-If the brain file is not there, stop and tell the user what to do. If it is there, open it and take out the two brains by their names.
-
-Then we open the houses and split them again with `random_state=42`. The same number gives the **same** 40 exam houses as in `train.py`.
-
-**Step 3: Teach the computer to draw one graph**
-
-```python
-def draw_one(box, name, model, color, distance):
+house_data.csv  -->  train.py  -->  house_model.pkl  -->  predict.py  -->  price + 2 graphs
 ```
-
-`def` teaches a new trick called `draw_one`. We need two graphs that look the same, so we write it once and use it twice.
-
-```python
-    guesses = model.predict(X_test)
-    mistake = mean_absolute_error(y_test, guesses)
-    score = model.score(X_test, y_test)
-```
-
-Guess the 40 exam houses, then find the average mistake and the score.
-
-```python
-    box.scatter(X_train["distance_km"], y_train, color="#9dc8f7", s=20,
-    box.vlines(X_test["distance_km"], y_test, guesses, color="#808080", label="Mistake")
-    box.scatter(X_test["distance_km"], y_test, color="#1757ac", s=35, zorder=2,
-```
-
-- `scatter` draws **dots**: how far right is the distance, how high is the price. Pale blue dots are study houses. Dark blue dots are exam houses. (`#9dc8f7` is just a colour code.)
-- `vlines` draws **standing sticks**, from the real price to the guessed price. **A long stick is a big mistake.**
-
-```python
-    road = pd.DataFrame({"distance_km": [step / 10 for step in range(5, 301)]})
-    box.plot(road["distance_km"], model.predict(road), color=color,
-```
-
-`range(5, 301)` counts 5, 6, 7... up to 300. Divided by 10, that is 0.5, 0.6, 0.7... up to 30 km. We ask for a guess at every step of the road, and `plot` joins the guesses into a line.
-
-```python
-    price = model.predict(pd.DataFrame({"distance_km": [distance]}))[0]
-    box.scatter([distance], [price], color="black", marker="*", s=300,
-```
-
-Your house, as a big black star. `[0]` takes the first guess from the list. Python counts from 0!
-
-**Step 4: Put 2 graphs side by side**
-
-```python
-    figure, (left, right) = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
-    draw_one(left, "Only 5 trees", beginner, "#f47230", distance)
-    draw_one(right, "All 100 trees", expert, "#00b894", distance)
-```
-
-`subplots(1, 2)` splits the paper into 1 row with 2 boxes. `sharey=True` gives both the **same price ruler**, so the comparison is fair.
-
-```python
-    figure.savefig(FOLDER / "graph.png", dpi=120)
-    plt.show()
-    plt.close()
-```
-
-- `savefig` saves the picture as `graph.png`. Each new guess replaces the old picture.
-- `show` opens the window. **The program waits until you close it.**
-- `close` throws the paper away, so the next graph starts clean.
-
-**Step 5: Keep asking**
-
-```python
-while True:
-    if text.lower() == "q":
-        break
-```
-
-`while True` means "do this again and again". `break` means "stop repeating". `lower()` makes big letters small, so `Q` works too.
-
-```python
-    try:
-        distance = float(text)
-    except ValueError:
-        print("Oops! Please type a number only, like 12")
-        continue
-```
-
-What you type is always **words**. `float` turns it into a real number. If you typed `abc`, that fails. `try` and `except` are a safety net: "Try this. If it breaks, do this instead." `continue` jumps back to the question.
-
-```python
-    if not 0.5 <= distance <= 30:
-```
-
-The computer never saw houses outside this range, so we do not let it guess there.
-
-**Step 6: Guess in both ways**
-
-```python
-    house = pd.DataFrame({"distance_km": [distance]})
-    beginner_price = beginner.predict(house)[0]
-    expert_price = expert.predict(house)[0]
-```
-
-Make a tiny table with one house and ask both brains.
-
-**Step 7: Watch the guess get better**
-
-```python
-    steps = list(expert.staged_predict(house))
-    for number in [1, 5, 20, 50, 100]:
-        print(f"    After tree {number:>3}: {steps[number - 1][0]:.2f} lakhs")
-```
-
-`staged_predict` gives the guess after **every** tree: 1 tree, 2 trees, 3 trees... up to 100. We show only five of them. We write `number - 1` because Python counts from 0, so tree 1 is at place 0.
-
-**Step 8: Draw the 2 graphs.** Now we use the trick we taught in Step 4.
 
 ---
 
-## 6. How bad and how good?
+## 10. Remember this
 
-![Two graphs side by side. With 5 trees the line is too flat. With 100 trees it follows the jumps.](example_graph.png)
+1. Gradient boosting starts with the **average** and then fixes its mistakes.
+2. Each tiny tree learns the **mistakes**, not the price.
+3. `learning_rate` is the size of each fix. `n_estimators` is the number of fixes.
+4. Too few trees: not finished. Too many trees: memorising.
+5. Final guess = start + all the small fixes.
 
-The left graph is the **same** model, stopped too early. The right graph shows it after 100 trees. Look how the **grey sticks** (the mistakes) shrink!
-
-| | Only 5 trees | All 100 trees |
-|---|---|---|
-| Exam score (1.0 is perfect) | 0.474 😟 | **0.880** 😀 |
-| Average mistake | 23.33 lakhs | **10.81 lakhs** |
-
-**Why is the left one so flat?** It began with the average price for everybody and had time for only 5 small fixes. This is called **underfitting**: it has not learned enough yet.
-
-### How the exam mistake falls
-
-| After how many trees | Average mistake |
-|---|---|
-| 1 | 30.16 lakhs |
-| 5 | 23.33 lakhs |
-| 20 | 12.98 lakhs |
-| 50 | **10.65 lakhs** |
-| 100 | 10.81 lakhs |
-
-Big wins at the start, then almost nothing. Tree 100 is even a tiny bit worse than tree 50. More is not always better!
-
----
-
-## 7. Check it yourself
-
-Type **2** and look at the steps:
-
-```
-Start (average price): 105.38 lakhs
-After tree   1: 112.67 lakhs
-```
-
-What did tree 1 do? It saw that houses near the city centre cost about **72.93 lakhs more** than the average. But it may fix only 10% (`learning_rate=0.1`):
-
-```
-105.38 + 0.1 × 72.93
-= 105.38 + 7.29
-= 112.67 lakhs ✅
-```
-
-Then tree 2 looks at what is still wrong, and adds its own small fix. After 100 trees the guess is **178.60 lakhs**.
-
----
-
-## 8. All the models together
-
-Projects 04, 05 and 06 use the **same CSV** and the **same exam**, so we can compare them:
-
-| Model | Project | Exam score | Average mistake |
-|---|---|---|---|
-| Only 5 boosting trees | 06 | 0.474 | 23.33 lakhs |
-| Straight line | 04 | 0.535 | 21.04 lakhs |
-| One big tree, no limit | 05 | 0.839 | 12.31 lakhs |
-| **Random forest** | 05 | 0.870 | 10.89 lakhs |
-| **Gradient boosting** | 06 | 0.880 | 10.81 lakhs |
-| **Small decision tree** | 04 | 0.885 | 10.35 lakhs |
-
-**Surprise: the small, simple tree wins here, by a tiny bit!** Our data has only one clue and a few clear stairs, which is perfect for a small tree. The last three are so close that a different set of houses could change the order.
-
-With **many** clues (size, rooms, age, area...), forests and boosting usually do better than one tree. So the lesson is: **start simple, then test which one is best on your data.**
-
----
-
-## 9. Be careful
-
-- **Too few trees:** it has not learned enough (**underfitting**). You saw this on the left graph.
-- **Too many trees:** it starts to memorise (**overfitting**). With 1000 trees, the study score goes up to 0.977, but the exam score **falls** to 0.845.
-- **A small learning rate needs more trees.** Tiny steps need more steps to reach the same place.
-
----
-
-## 10. Something went wrong?
-
-| What you see | What to do |
-|---|---|
-| `python is not recognized` or `command not found` | Try `python3` or `py`. If that fails, install Python again and tick "Add Python to PATH". |
-| `No module named ...` | Do Step 4 again. |
-| `can't open file 'train.py'` | Wrong folder. Do Step 3 again. |
-| `I have not learned yet!` | Run `python train.py` first. |
-| The program looks stuck after a guess | It is waiting for you. Close the graph window. |
-| No graph window opens | Open `graph.png` in the project folder. The picture is saved there too. |
-
----
-
-## 11. Play and learn
-
-1. Guess 2, 12 and 17. Which guess moves the most from the start?
-2. In `train.py`, change `n_estimators=100` to `1000` and run it. Watch the study score go up and the exam score go down. (`predict.py` will still show the first 100 trees in its list.)
-3. Change `learning_rate=0.1` to `1.0` in both places. Now each tree fixes everything at once. Is the exam score better or worse?
-
-**The whole project in one line:** `train.py` grows 100 tiny trees that fix each other's mistakes, and `predict.py` adds up all the small fixes. Well done! 🎈
+**Which of the three is best?** On this data they are almost equal: the small decision tree has an average mistake of 10.35 lakhs, boosting 10.81 and the forest 10.89. With many clues, forests and boosting usually win. Always test on **your** data!
