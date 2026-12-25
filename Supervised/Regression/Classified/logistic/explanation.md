@@ -316,9 +316,11 @@ The model uses these values to calculate a probability.
 ### What equation does Logistic Regression use?
 
 First, it calculates a score:
-$$
+
+```math
 z = wx + b
-$$
+```
+
 Where:
 
 - $x$ = hours studied.
@@ -326,9 +328,11 @@ Where:
 - $b$ = learned bias.
 
 Then it converts that score into a probability using the sigmoid function:
-$$
+
+```math
 P(\text{PASS}) = \frac{1}{1 + e^{-z}}
-$$
+```
+
 The sigmoid function turns any real-valued score into a number between 0 and 1.
 
 For example:
@@ -386,15 +390,19 @@ print("Accuracy      :", accuracy_score(y_test, predictions))
 ```
 
 Accuracy measures how many predictions were correct.
-$$
+
+```math
 \text{Accuracy} =
 \frac{\text{Number of correct predictions}}
 {\text{Total predictions}}
-$$
+```
+
 For example, if the model correctly predicts 4 out of 5 students:
-$$
+
+```math
 \text{Accuracy} = \frac{4}{5} = 0.80 = 80\%
-$$
+```
+
 Accuracy is useful, but it does not tell us which type of mistake the model made. That is why we also print the confusion matrix.
 
 ### Confusion matrix
@@ -444,8 +452,8 @@ This contains the learned coefficient (weight) for each input feature.
 
 We have only one feature: hours studied.
 
-- `[0]` selects the first feature's coefficient.
-- `[0]` selects the first value from that coefficient array.
+- The first `[0]` selects the first (and only) row of coefficients.
+- The second `[0]` selects the first (and only) feature in that row: hours studied.
 
 ### `model.intercept_`
 
@@ -480,17 +488,23 @@ print(f"50-50 point = {-b / w:.2f} hours")
 At the 50% probability point, the sigmoid input `z` is zero.
 
 We know:
-$$
+
+```math
 z = wx + b
-$$
+```
+
 Set `z = 0`:
-$$
+
+```math
 0 = wx + b
-$$
+```
+
 Rearrange:
-$$
+
+```math
 x = \frac{-b}{w}
-$$
+```
+
 That is why the code uses:
 
 ```python
@@ -776,40 +790,20 @@ python logistic_regression_demo.py
 
 Here is the whole machine-learning workflow in simple language:
 
-```text
-20 students' examples
-        |
-        v
-Prepare the input (X) and answer (y)
-        |
-        v
-Split into training data and test data
-        |
-        +----------------------+
-        |                      |
-        v                      v
-   Training data           Test data
-        |                      |
-        v                      |
-Train Logistic Regression     |
-        |                      |
-        v                      |
-Learn weight and bias         |
-        |                      |
-        v                      |
-Predict test students <-------+
-        |
-        v
-Compare predictions with actual answers
-        |
-        v
-Calculate accuracy and confusion matrix
-        |
-        v
-Draw the probability S-curve
-        |
-        v
-Enter new study hours and get a prediction
+```mermaid
+flowchart TD
+    A["20 students' examples"] --> B["Prepare the input (X) and answer (y)"]
+    B --> C["Split into training data and test data"]
+    C --> D["Training data"]
+    C --> E["Test data"]
+    D --> F["Train Logistic Regression"]
+    F --> G["Learn weight and bias"]
+    G --> H["Predict test students"]
+    E --> H
+    H --> I["Compare predictions with actual answers"]
+    I --> J["Calculate accuracy and confusion matrix"]
+    J --> K["Draw the probability S-curve"]
+    K --> L["Enter new study hours and get a prediction"]
 ```
 
 ## 14. Important points to explain to students
