@@ -477,13 +477,13 @@ Those numbers are only an illustration; your program prints the values learned f
 print(f"50-50 point = {-b / w:.2f} hours")
 ```
 
-At the 50% probability point, the sigmoid input $z$ is zero.
+At the 50% probability point, the sigmoid input `z` is zero.
 
 We know:
 $$
 z = wx + b
 $$
-Set $z=0$:
+Set `z = 0`:
 $$
 0 = wx + b
 $$
