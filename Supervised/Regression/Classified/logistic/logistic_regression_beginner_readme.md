@@ -329,9 +329,9 @@ Where:
 
 Then it converts that score into a probability using the sigmoid function:
 
-\[
+$$
 P(\text{PASS}) = \frac{1}{1 + e^{-z}}
-\]
+$$
 
 The sigmoid function turns any real-valued score into a number between 0 and 1.
 
