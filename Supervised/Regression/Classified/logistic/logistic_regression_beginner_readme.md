@@ -316,23 +316,19 @@ The model uses these values to calculate a probability.
 ### What equation does Logistic Regression use?
 
 First, it calculates a score:
-
-\[
+$$
 z = wx + b
-\]
-
+$$
 Where:
 
-- \(x\) = hours studied.
-- \(w\) = learned weight.
-- \(b\) = learned bias.
+- $x$ = hours studied.
+- $w$ = learned weight.
+- $b$ = learned bias.
 
 Then it converts that score into a probability using the sigmoid function:
-
 $$
 P(\text{PASS}) = \frac{1}{1 + e^{-z}}
 $$
-
 The sigmoid function turns any real-valued score into a number between 0 and 1.
 
 For example:
@@ -390,19 +386,15 @@ print("Accuracy      :", accuracy_score(y_test, predictions))
 ```
 
 Accuracy measures how many predictions were correct.
-
-\[
+$$
 \text{Accuracy} =
 \frac{\text{Number of correct predictions}}
 {\text{Total predictions}}
-\]
-
+$$
 For example, if the model correctly predicts 4 out of 5 students:
-
-\[
+$$
 \text{Accuracy} = \frac{4}{5} = 0.80 = 80\%
-\]
-
+$$
 Accuracy is useful, but it does not tell us which type of mistake the model made. That is why we also print the confusion matrix.
 
 ### Confusion matrix
@@ -485,26 +477,20 @@ Those numbers are only an illustration; your program prints the values learned f
 print(f"50-50 point = {-b / w:.2f} hours")
 ```
 
-At the 50% probability point, the sigmoid input \(z\) is zero.
+At the 50% probability point, the sigmoid input $z$ is zero.
 
 We know:
-
-\[
+$$
 z = wx + b
-\]
-
-Set \(z=0\):
-
-\[
+$$
+Set $z=0$:
+$$
 0 = wx + b
-\]
-
+$$
 Rearrange:
-
-\[
+$$
 x = \frac{-b}{w}
-\]
-
+$$
 That is why the code uses:
 
 ```python
